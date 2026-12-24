@@ -1,6 +1,6 @@
 // Software rendering for the orthographic CAD viewer. Geometry stays in
-// this worker across frames. Meshes translate but never rotate independently.
-let parts, width, height, rgba, depth, screen, background
+// this worker across frames. Turning parts supply their own view matrix.
+let parts, detailed, width, height, rgba, depth, screen, background
 
 function resize(w,h){
  if(width===w && height===h)return
@@ -43,7 +43,9 @@ function triangles(indices,kind){
   const x=screen[a],y=screen[a+1],z=screen[a+2],l=screen[a+3]
   const bx=screen[b]-x,by=screen[b+1]-y,cx=screen[c]-x,cy=screen[c+1]-y
   const det=bx*cy-by*cx
-  if(Math.abs(det)<.02)continue
+  // Solid CAD bodies have outward winding. Screen Y points down, so
+  // front-facing triangles have negative area. Keep both glass faces.
+  if(glass?Math.abs(det)<.02:det>-.02)continue
   const startX=Math.max(0,Math.ceil(x+Math.min(0,bx,cx)))
   const endX=Math.min(width-1,Math.floor(x+Math.max(0,bx,cx)))
   if(startX>endX)continue
@@ -74,13 +76,13 @@ function triangles(indices,kind){
  }
 }
 
-function render({w,h,matrix:m,scale,ox,oy,objects,portrait}){
+function render({w,h,matrix,scale,ox,oy,objects,portrait,guide,sharp,rect}){
  resize(w,h)
  depth.fill(-Infinity)
  rgba.fill(0)
  let glass=false
- for(const [id,tx,ty,tz,highlight] of objects){
-  const {position,normal,index,kind,bounds}=parts[id]
+ for(const [id,tx,ty,tz,highlight,m=matrix] of objects){
+  const {position,normal,index,kind,bounds}=(sharp&&guide&&detailed?detailed:parts)[id]
   const dx=ox+scale*(m[0]*tx+m[4]*ty+m[8]*tz+m[12])
   const dy=oy-scale*(m[1]*tx+m[5]*ty+m[9]*tz+m[13])
   const dz=m[2]*tx+m[6]*ty+m[10]*tz
@@ -105,13 +107,15 @@ function render({w,h,matrix:m,scale,ox,oy,objects,portrait}){
   triangles(index,kind)
  }
  const pixels=rgba.buffer
- postMessage({pixels,w,h},[pixels])
+ postMessage({pixels,w,h,rect},[pixels])
 }
 
 onmessage=({data})=>{
  if(data.parts){
-  parts=data.parts
-  screen=new Float32Array(Math.max(...parts.map(p=>p.position.length))/3*4)
+  if(data.detail)detailed=data.parts
+  else parts=data.parts
+  const size=Math.max(...data.parts.map(p=>p.position.length))/3*4
+  if(!screen||screen.length<size)screen=new Float32Array(size)
   return
  }
  if(data.returned)rgba=new Uint32Array(data.returned)

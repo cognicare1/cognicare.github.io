@@ -1,3 +1,4 @@
+import {routeFor,place,movesAt,buildTime,remaining,faceOffset} from './assembly.js'
 import * as T from './assets/three.js'
 import {scenes,clamp,smooth,connect} from './story.js'
 const $=s=>document.querySelector(s), canvas=$('canvas'), stage=$('#stage')
@@ -64,20 +65,41 @@ async function geometry(url){
   const end=p+m*(n>65535?4:2)
   const indices=n>65535?new Uint32Array(raw.slice(p,end)):new Uint16Array(raw,p,m)
   p=end
-  const geo=new T.BufferGeometry(),positions=new Float32Array(v.length)
+  const positions=new Float32Array(v.length)
   for(let k=0;k<v.length;k++)positions[k]=v[k]/300
-  geo.setAttribute('position',new T.BufferAttribute(positions,3))
-  geo.setIndex(new T.BufferAttribute(indices,1));geo.computeVertexNormals();geo.computeBoundingBox()
-  const box=geo.boundingBox,center=box.getCenter(new V())
-  const dir=new V(center.x,center.y<17?-4:5,center.z)
-  if(j===135)dir.set(0,1,6)
-  if(j===67)dir.set(0,1,-3)
-  if(j===65&&s===68)dir.set(0,1,3)
-  dir.normalize()
-  const chapter=scenes.findIndex(a=>s<=a[3])
-  const [, ,first,last]=scenes[chapter]
-  const when=chapter+(chapter===0?.46:.93)+(s-first)/Math.max(1,last-first)*(chapter===0?.91:.5)+(j%4)*.021
-  parts.push({geo,s,j,c:j===135?7:c,box,dir,when,dist:center.y>60?25:17})
+  // The CAD export paired the brackets. Keep each half on its own path.
+  const split=j===65&&(s===72||s===75)
+  for(const half of split?[-1,1]:[0]){
+   let xyz=positions,idx=indices
+   if(split){
+    const remap=new Map(),points=[],faces=[]
+    for(let k=0;k<m;k+=3){
+     if(positions[indices[k]*3]*half<0)continue
+     for(let l=k;l<k+3;l++){
+      const old=indices[l]
+      if(!remap.has(old)){
+       remap.set(old,points.length/3)
+       points.push(...positions.subarray(3*old,3*old+3))
+      }
+      faces.push(remap.get(old))
+     }
+    }
+    xyz=Float32Array.from(points);idx=Uint16Array.from(faces)
+   }
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.BufferAttribute(xyz,3))
+   geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingBox()
+   const box=geo.boundingBox,center=box.getCenter(new V())
+   const path=routeFor(s,j,Math.sign(center.x),c)
+   // The free exploded view spreads components radially for inspection.
+   const dir=new V(center.x,center.y<17?-4:5,center.z)
+   if(j===135)dir.set(0,1,6)
+   if(j===67)dir.set(0,1,-3)
+   if(j===65&&s===68)dir.set(0,1,3)
+   dir.normalize()
+   const shell=j===65&&[68,70,71].includes(s)||j===67||j===68||j>=123&&j<=134&&j!==124
+   parts.push({geo,j,c:j===135?7:c,box,dir,...path,shell,dist:center.y>60?25:17})
+  }
   if(parts.length%32===0)await new Promise(done=>setTimeout(done,0))
  }
  return parts
@@ -87,30 +109,56 @@ async function geometry(url){
 function softwareRenderer(parts,onFailure){
  const ctx=canvas.getContext('2d',{alpha:true})
  if(!ctx)throw Error('Canvas unavailable')
- const worker=new Worker(new URL('./raster-worker.js',import.meta.url))
+ // Keep the worker's cropped-frame protocol in sync across cached deployments.
+ const worker=new Worker(new URL('./raster-worker.js?v=2',import.meta.url))
  worker.onerror=event=>{worker.terminate();onFailure(event.message)}
  const ids=new Map()
- worker.postMessage({parts:parts.map(({geo,c},i)=>{
-  ids.set(geo,i)
-  geo.computeBoundingSphere()
-  const sphere=geo.boundingSphere
-  return {position:geo.attributes.position.array,normal:geo.attributes.normal.array,
-   index:geo.index.array,kind:c,bounds:[...sphere.center.toArray(),sphere.radius]}
- })})
- let width,height,dpr,busy=false,pending,recycle,timer
+ function sendParts(list,detail){
+  worker.postMessage({detail,parts:list.map(({geo,c},i)=>{
+   ids.set(geo,i)
+   geo.computeBoundingSphere()
+   const sphere=geo.boundingSphere
+   return {position:geo.attributes.position.array,normal:geo.attributes.normal.array,
+    index:geo.index.array,kind:c,bounds:[...sphere.center.toArray(),sphere.radius]}
+  })})
+ }
+ sendParts(parts,false)
+ let width,height,dpr,busy=false,pending,recycle,timer,lastPose,oldRect
  function send(pose,sharp){
   if(busy){pending={pose,sharp};return}
   busy=true
-  const ratio=Math.min(dpr,Math.sqrt((sharp?1850000:320000)/(width*height)))
-  const w=Math.max(1,Math.round(width*ratio)),h=Math.max(1,Math.round(height*ratio))
-  const scale=h/pose.span
-  const msg={...pose,w,h,scale,ox:-pose.left*scale,oy:pose.top*scale,returned:recycle}
+  // Leave the moving model at display resolution. At rest, sample at
+  // twice CSS resolution and let the compositor antialias the contours.
+  const ratio=sharp?Math.min(Math.max(2,dpr*1.35),Math.sqrt(8500000/(width*height))):dpr
+  const cw=Math.max(1,Math.round(width*ratio)),ch=Math.max(1,Math.round(height*ratio))
+  const scale=ch/pose.span
+  const ox=-pose.left*scale,oy=pose.top*scale
+  // Crop the worker's depth and color buffers to the projected assembly.
+  // Round outwards to reuse buffers as the camera moves.
+  let x0=cw,y0=ch,x1=0,y1=0
+  for(const [id,tx,ty,tz,,m=pose.matrix] of pose.objects){
+   const {min,max}=parts[id].box
+   const x=(min.x+max.x)*.5+tx,y=(min.y+max.y)*.5+ty,z=(min.z+max.z)*.5+tz
+   const dx=max.x-min.x,dy=max.y-min.y,dz=max.z-min.z
+   const cx=ox+scale*(m[0]*x+m[4]*y+m[8]*z+m[12])
+   const cy=oy-scale*(m[1]*x+m[5]*y+m[9]*z+m[13])
+   const rx=.5*scale*(Math.abs(m[0])*dx+Math.abs(m[4])*dy+Math.abs(m[8])*dz)+4
+   const ry=.5*scale*(Math.abs(m[1])*dx+Math.abs(m[5])*dy+Math.abs(m[9])*dz)+4
+   x0=Math.min(x0,cx-rx);x1=Math.max(x1,cx+rx)
+   y0=Math.min(y0,cy-ry);y1=Math.max(y1,cy+ry)
+  }
+  x0=Math.max(0,Math.floor(x0/128)*128);y0=Math.max(0,Math.floor(y0/128)*128)
+  const w=Math.max(1,Math.min(cw,Math.ceil(x1/128)*128)-x0)
+  const h=Math.max(1,Math.min(ch,Math.ceil(y1/128)*128)-y0)
+  const msg={...pose,sharp,w,h,rect:[cw,ch,x0,y0],scale,ox:ox-x0,oy:oy-y0,returned:recycle}
   worker.postMessage(msg,recycle?[recycle]:[])
   recycle=null
  }
- worker.onmessage=({data:{pixels,w,h}})=>{
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),0,0)
+ worker.onmessage=({data:{pixels,w,h,rect:[cw,ch,x0,y0]}})=>{
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+  else if(oldRect)ctx.clearRect(...oldRect)
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),x0,y0)
+  oldRect=[x0,y0,w,h]
   recycle=pixels
   busy=false
   if(pending){
@@ -120,6 +168,10 @@ function softwareRenderer(parts,onFailure){
   }
  }
  return {
+  addDetail(list){
+   sendParts(list,true)
+   if(lastPose?.guide&&!busy)send(lastPose,true)
+  },
   setDrawingBufferSize(w,h,ratio){width=w;height=h;dpr=ratio},
   render(scene,cam){
    cam.updateMatrixWorld()
@@ -129,20 +181,27 @@ function softwareRenderer(parts,onFailure){
     const {kind,highlight}=mesh.material.uniforms
     const {x,y,z}=mesh.position
     const group=kind.value===3?glass:objects
-    group.push([ids.get(mesh.geometry),x,y,z,highlight.value])
+    const id=ids.get(mesh.geometry)
+    if(mesh.rotation.y){
+     mesh.updateMatrix()
+     const view=new T.Matrix4().multiplyMatrices(cam.matrixWorldInverse,mesh.matrix)
+     group.push([id,0,0,0,highlight.value,view.elements])
+    }else group.push([id,x,y,z,highlight.value])
    }
    const pose={objects:objects.concat(glass),matrix:cam.matrixWorldInverse.elements.slice(),
     span:cam.top-cam.bottom,left:cam.left,top:cam.top,
     portrait:scene.children[0].material.uniforms.portrait.value}
+   pose.guide=stage.parentElement.id==='mount'
+   lastPose=pose
    send(pose,false)
    clearTimeout(timer)
-   timer=setTimeout(()=>send(pose,true),125)
+   timer=setTimeout(()=>send(pose,true),75)
   }
  }
 }
 export async function createViewer(onFailure){
  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
- const overview=await geometry('assets/scroll.bin')
+ const overview=await geometry('assets/scroll.bin?v=2')
  const r=context?new T.WebGLRenderer({canvas,context,alpha:true,antialias:true}):softwareRenderer(overview,onFailure)
  canvas.dataset.renderer=context?'webgl':'software'
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-50,50,50,-50,.1,700)
@@ -167,19 +226,36 @@ export async function createViewer(onFailure){
   use(i<0?overview:detail||overview)
   started=performance.now()
   if(i<0)return
-  const box=new T.Box3(),all=!parts.some(p=>p.s===i)
+  const box=new T.Box3(),all=!parts.some(p=>movesAt(p,i))
+  const looseHead=i>=68&&i<=75
   $('#replay').textContent=all?'↻ Reset view':'↻ Replay 3D'
   for(const p of parts){
-   p.mesh.visible=p.s<=i
-   if(p.mesh.visible&&(all||p.s===i))box.union(p.box)
-   p.mesh.material=(p.s===i?highlighted:materials)[p.c]
+   const moving=movesAt(p,i)
+   p.mesh.visible=p.s<=i&&(!looseHead||p.j===65)
+   if(p.mesh.visible&&(all||moving)){
+    const shift=place(p,i+1,new V())
+    box.union(p.box.clone().translate(shift))
+   }
+   p.mesh.material=(moving?highlighted:materials)[p.c]
   }
   box.getCenter(focus)
-  stepSize=Math.min(119,Math.max(27,box.getSize(new V()).length()*1.35))
-  yaw=[34,51,55,69,71,75,77,78,83,84,85,86,87,88].includes(i)?2.75:[29,31,32,33].includes(i)?-1.18:i===35?1.18:.52
+  stepSize=Math.min(119,Math.max(32,box.getSize(new V()).length()*1.38))
+  yaw=[34,51,55,77,78,83,84,85,86,87,88].includes(i)?2.75:[27,28,29,31,32,33].includes(i)?-1.18:[11,25,35].includes(i)?1.18:.52
   pitch=i<=6&&i>=4?-.8:i<50?.66:.26
-  if(i===75)pitch=.05
-  if(i>=43&&i<=49)pitch=1.15
+  if(looseHead){
+   focus.set(0,74,faceOffset)
+   stepSize=52
+   yaw=i===68?.58:2.7
+   pitch=.29
+  }
+  if(i===76){focus.set(0,73,faceOffset*.5);yaw=2.6;stepSize=79}
+  if(i===78){focus.set(0,76,-13);yaw=2.15;stepSize=69}
+  if(i===54){focus.set(0,49,5);stepSize=75}
+  if(i>=80&&i<=82){focus.set(0,33,12);yaw=1;stepSize=72}
+  if(i===48||i===23){focus.y+=8;stepSize=60}
+  if(i>=43&&i<=47)pitch=.92
+  if(i===60||i===64||i===65)pitch=.6
+  if(i===93){yaw=1.05;stepSize=70}
   return [stepSize,...focus.toArray()]
  }
  function camera(a,b,size,offset=0,lift=0){
@@ -191,6 +267,7 @@ export async function createViewer(onFailure){
   cam.lookAt(target)
  }
  function drawStory(){
+  const time=buildTime(x)
   const portrait=1-smooth(x/.95)
   const mobile=w<=760&&h>500
   const full=document.fullscreenElement===stage
@@ -200,27 +277,33 @@ export async function createViewer(onFailure){
   const f=smooth((x-index-.84)/.57)
   const mix=k=>prev[k]+(next[k]-prev[k])*f
   const final=index===6
-  const size=mix(5)*(full?1:mobile?Math.max(1.67,.84*h/w):Math.max(1,1.78*h/w))*(1+amount*.54)/(final?zoom:1)
+  const size=(mix(5)+10*smooth((x-5.45)/.25)*(1-smooth((x-5.75)/.25)))*(full?1:mobile?Math.max(1.67,.84*h/w):Math.max(1,1.78*h/w))*(1+amount*.54)/(final?zoom:1)
   const initial=Math.max(43,30*h/w)
   const slide=smooth((x-.06)/.91)
-  target.set(0,T.MathUtils.lerp(87-initial*(mobile?.144:.088),mix(4),slide),0)
-  const turn=.12*Math.sin(Math.PI*clamp(x-index-.84))
+  target.set(0,T.MathUtils.lerp(87-initial*(mobile?.144:.088),mix(4)-(mobile?0:2.3)*smooth((x-6.65)/.4),slide),0)
+  // Track the loose face. Look into its rear until the displays are seated.
+  target.z=faceOffset*smooth((x-4.84)/.27)*remaining(time,76,77)
+  const rearView=smooth((x-4.8)/.39)*(1-smooth((x-5.61)/.36))
+  const turn=1.78*rearView+.12*Math.sin(Math.PI*clamp(x-index-.84))
   const a=T.MathUtils.lerp(.52,mix(6)+(final?yaw:turn),slide)
   const b=T.MathUtils.lerp(.025,mix(7)+(final?pitch:0),slide)
   camera(a,b,T.MathUtils.lerp(initial,size,slide)+24*Math.sin(slide*Math.PI),
    full||mobile?0:size*w/h*.217*slide,full||!mobile?0:size*(.1+.045*smooth(x-6.65))*slide)
   for(const p of parts){
    const reveal=x<1&&p.s>8
-   const u=reveal?1:smooth((x-p.when+.08)/.37)
-   const inside=(x>3.2&&[78,79].includes(p.j))||(x>6.98&&[63,64,66,69,70,71,72].includes(p.j))
-   p.mesh.visible=reveal?(p.s>=43&&p.s!==69&&p.s!==93&&p.s!==92):u>0&&(!inside||amount>.015)
+   const inside=(time>43&&[78,79].includes(p.j))||
+    (time>79&&[64,66].includes(p.j))||
+    (time>93&&[63,69,70,71,72].includes(p.j))
+   p.mesh.visible=reveal?p.s>=43:time>=p.s&&(!inside||amount>.015)
    if(!p.mesh.visible)continue
    p.mesh.material=materials[p.c]
    if(reveal){
-    p.mesh.position.copy(p.dir).multiplyScalar(smooth((x-.22)/.73)*27)
-    p.mesh.position.y+=smooth((x-.2)/.83)*115
+    // Lift the assembled upper body clear without pulling its internals through the cover.
+    p.mesh.position.set(0,smooth((x-.2)/.83)*129,0)
+    p.mesh.rotation.y=0
    }else{
-    p.mesh.position.copy(p.dir).multiplyScalar((1-u)*(p.s<=8?28:48)+amount*p.dist)
+    place(p,time,p.mesh.position,p.mesh.rotation)
+    if(amount)p.mesh.position.addScaledVector(p.dir,amount*p.dist)
    }
   }
  }
@@ -228,8 +311,8 @@ export async function createViewer(onFailure){
   for(const m of materials)m.uniforms.portrait.value=0
   target.copy(focus)
   camera(yaw,pitch,stepSize*Math.max(1,.92*h/w)/zoom)
-  const phase=motion.matches||still?1:1-Math.pow(1-clamp((t-started)/1100),3)
-  for(const p of parts)if(p.mesh.visible)p.mesh.position.copy(p.dir).multiplyScalar(p.s===step?(1-phase)*stepSize*.43:0)
+  const phase=motion.matches||still?1:clamp((t-started)/1350)
+  for(const p of parts)if(p.mesh.visible)place(p,step+phase,p.mesh.position,p.mesh.rotation)
   return phase<1
  }
  function draw(t){
@@ -247,7 +330,7 @@ export async function createViewer(onFailure){
   const changed=w!==stage.clientWidth||h!==stage.clientHeight
   w=stage.clientWidth;h=stage.clientHeight
   if(!w||!h)return
-  const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt(2150000/(w*h)))
+  const ratio=Math.min(devicePixelRatio,2.5,Math.sqrt(5200000/(w*h)))
   if(changed)r.setDrawingBufferSize(w,h,ratio)
   request()
  }
@@ -277,10 +360,11 @@ export async function createViewer(onFailure){
  let loading=false
  function show(i){
   setStep(i);resize()
-  if(i<0||loading||!context)return
+  if(i<0||loading)return
   loading=true
   geometry('assets/robot.bin').then(list=>{
-   detail=list
+   detail=list.map((p,k)=>p.shell?overview[k]:p)
+   if(!context){r.addDetail(detail);return}
    if(step>=0){
     const state=[yaw,pitch,zoom,started]
     setStep(step);[yaw,pitch,zoom,started]=state;request()
