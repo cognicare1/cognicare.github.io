@@ -22,7 +22,9 @@ function render(x){
   if(index>=0){
    $('#sceneLabel').textContent=end?'Fully assembled':String(index+1).padStart(2,'0')+' / 06'
    $('#sceneTitle').textContent=scenes[index][0]
-   $('#storyText').textContent=scenes[index][1]
+   $('#storyText').textContent=end&&overview.classList.contains('unavailable')
+    ?'A socially assistive desktop robot. Explore the build in the step-by-step video guide.'
+    :scenes[index][1]
   }
   $('#finish').hidden=!end
   $('#home').classList.toggle('interactive',end)
@@ -53,7 +55,7 @@ function reset(){
  if(!active)return
  t=target();render(t)
 }
-export function enableStory(on){active=on;if(on)reset()}
+export function enableStory(on){active=on;if(on){last=-2;reset()}}
 export function connect(fn){paint=fn;reset()}
 window.addEventListener('scroll',schedule,{passive:true})
 window.addEventListener('resize',reset)

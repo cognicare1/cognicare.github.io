@@ -176,7 +176,7 @@ function renderCuts() {
 // ---------- render: print queue ----------
 let partFilter = 'all', partsExpanded = false;
 function renderPartTabs() {
-  if (guide.printMaterial) $('#agPrintLede').innerHTML = `Every printed part in the robot, all in <strong>${esc(guide.printMaterial)}</strong>. Click one to spin it in 3D, and tick it off once it's printed (saved in this browser).`;
+  if (guide.printMaterial) $('#agPrintLede').innerHTML = `Every printed part in the robot, all in <strong>${esc(guide.printMaterial)}</strong>. Select a part to see its preview and files. Tick it off once it's printed (saved in this browser).`;
   const counts = {};
   Object.values(partUse).forEach(u => counts[u.chapter] = (counts[u.chapter] || 0) + 1);
   const tabs = [['all', 'All', Object.keys(partUse).length], ...chapters.filter(c => counts[c.id]).map(c => [c.id, c.title, counts[c.id]])];
@@ -189,7 +189,7 @@ function renderParts() {
   $('#agParts').innerHTML = shown.map(k => {
     const p = partOf(k) || { name: k }, u = partUse[k];
     return `<div class="ag-part ${printed.has(k) ? 'printed' : ''}" style="--ch:${chColor(u.chapter)}" data-key="${esc(k)}">
-      <button class="open" data-part="${esc(k)}" aria-label="Open ${esc(p.name)} in 3D">
+      <button class="open" data-part="${esc(k)}" aria-label="Preview ${esc(p.name)}">
         <div class="img">${partOf(k) ? `<img src="${thumbUrl(k)}" alt="" loading="lazy">` : ''}</div>
         <div class="meta"><h4>${esc(p.name)}</h4><div class="sub"><span>${dims(p.dims)}</span>${u.infill ? `<span class="inf">${esc(u.infill)} infill</span>` : ''}${u.note ? `<span>${esc(u.note)}</span>` : ''}</div></div>
       </button>
@@ -249,7 +249,7 @@ function stepHTML(s, i) {
   const c = chColor(s.chapter);
   const prints = (s.prints || []).map(p => {
     const pt = partOf(p.part) || { name: p.part };
-    return `<button class="ag-print" data-part="${esc(p.part)}" title="Open in 3D">
+    return `<button class="ag-print" data-part="${esc(p.part)}" title="Preview part">
       <div class="img">${partOf(p.part) ? `<img src="${thumbUrl(p.part)}" alt="" loading="lazy">` : ''}</div>
       ${(p.qty || 1) > 1 ? `<span class="q">×${p.qty}</span>` : ''}
       <span>${esc(pt.name)}${p.infill ? `<i>${esc(p.infill)} infill</i>` : p.note ? `<i>${esc(p.note)}</i>` : p.fit ? '<i>fit</i>' : ''}</span></button>`;
@@ -394,6 +394,7 @@ function showSpot(j) {
   clearTimeout(spotTimer);
   spotTimer = setTimeout(() => {
     if (window.matchMedia('(max-width: 980px)').matches || view.dataset.part !== p.part) return;
+    if (!supportsViewer()) return;
     loadModelViewer();
     view.innerHTML = `<model-viewer src="${glbUrl(p.part)}" poster="${thumbUrl(p.part)}" auto-rotate rotation-per-second="40deg" camera-controls disable-zoom interaction-prompt="none" camera-orbit="-35deg 62deg auto" exposure="0.65" shadow-intensity="0.8" environment-image="neutral" alt="${esc(pt.name)}"></model-viewer>`;
   }, 700);
@@ -753,6 +754,10 @@ function measureStage() {
 
 // ---------- modals ----------
 let mvLoaded = false;
+let canRotate;
+function supportsViewer() {
+  return canRotate ??= !!document.createElement('canvas').getContext('webgl2');
+}
 function loadModelViewer() {
   if (mvLoaded) return;
   mvLoaded = true;
@@ -778,12 +783,12 @@ function modal(html, cls = '') {
 function openPart(key) {
   const pt = partOf(key);
   if (!pt) return;
-  loadModelViewer();
+  if (supportsViewer()) loadModelViewer();
   const u = partUse[key] || { steps: [] };
   const ch = chapters[chIndex[u.chapter]];
   modal(`<div class="ag-modal-view" style="--ch:${chColor(u.chapter)}">
-      <model-viewer src="${glbUrl(key)}" poster="${thumbUrl(key)}" camera-controls auto-rotate rotation-per-second="24deg" camera-orbit="-35deg 62deg auto" shadow-intensity="1" shadow-softness="0.6" exposure="0.62" environment-image="neutral" alt="${esc(pt.name)}"></model-viewer>
-      <span class="hint">DRAG TO ROTATE · SCROLL TO ZOOM</span></div>
+      ${supportsViewer() ? `<model-viewer src="${glbUrl(key)}" poster="${thumbUrl(key)}" camera-controls auto-rotate rotation-per-second="24deg" camera-orbit="-35deg 62deg auto" shadow-intensity="1" shadow-softness="0.6" exposure="0.62" environment-image="neutral" alt="${esc(pt.name)}"></model-viewer>
+      <span class="hint">DRAG TO ROTATE · SCROLL TO ZOOM</span>` : `<img style="width:100%;height:100%;object-fit:contain" src="${thumbUrl(key)}" alt="${esc(pt.name)}">`}</div>
     <div class="ag-modal-side" style="--ch:${chColor(u.chapter)}">
       <span class="lbl">${ch ? esc(ch.title) : 'Part'}</span>
       <h3>${esc(pt.name)}</h3>
@@ -857,7 +862,7 @@ async function boot() {
   renderWires();
   intro();
   measureStage();
-  $('#agSpot').innerHTML = `<div class="ag-spot-empty">Scroll into the steps. The part to print for each step appears here in 3D.</div>`;
+  $('#agSpot').innerHTML = `<div class="ag-spot-empty">Scroll into the steps. The part to print for each step appears here.</div>`;
 
   const target = document.getElementById(location.hash.slice(1));
   if (target) requestAnimationFrame(() => target.scrollIntoView());

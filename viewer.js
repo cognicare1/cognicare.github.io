@@ -82,16 +82,75 @@ async function geometry(url){
  }
  return parts
 }
-export async function createViewer(){
- const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
- r.setClearColor(0,0)
+// Keep the same scene, camera and gestures when WebGL 2 is unavailable.
+// Queue at most one new pose while rendering and sharpen the settled view.
+function softwareRenderer(parts,onFailure){
+ const ctx=canvas.getContext('2d',{alpha:true})
+ if(!ctx)throw Error('Canvas unavailable')
+ const worker=new Worker(new URL('./raster-worker.js',import.meta.url))
+ worker.onerror=event=>{worker.terminate();onFailure(event.message)}
+ const ids=new Map()
+ worker.postMessage({parts:parts.map(({geo,c},i)=>{
+  ids.set(geo,i)
+  geo.computeBoundingSphere()
+  const sphere=geo.boundingSphere
+  return {position:geo.attributes.position.array,normal:geo.attributes.normal.array,
+   index:geo.index.array,kind:c,bounds:[...sphere.center.toArray(),sphere.radius]}
+ })})
+ let width,height,dpr,busy=false,pending,recycle,timer
+ function send(pose,sharp){
+  if(busy){pending={pose,sharp};return}
+  busy=true
+  const ratio=Math.min(dpr,Math.sqrt((sharp?1850000:320000)/(width*height)))
+  const w=Math.max(1,Math.round(width*ratio)),h=Math.max(1,Math.round(height*ratio))
+  const scale=h/pose.span
+  const msg={...pose,w,h,scale,ox:-pose.left*scale,oy:pose.top*scale,returned:recycle}
+  worker.postMessage(msg,recycle?[recycle]:[])
+  recycle=null
+ }
+ worker.onmessage=({data:{pixels,w,h}})=>{
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(pixels),w,h),0,0)
+  recycle=pixels
+  busy=false
+  if(pending){
+   const next=pending
+   pending=null
+   send(next.pose,next.sharp)
+  }
+ }
+ return {
+  setDrawingBufferSize(w,h,ratio){width=w;height=h;dpr=ratio},
+  render(scene,cam){
+   cam.updateMatrixWorld()
+   const objects=[],glass=[]
+   for(const mesh of scene.children){
+    if(!mesh.visible)continue
+    const {kind,highlight}=mesh.material.uniforms
+    const {x,y,z}=mesh.position
+    const group=kind.value===3?glass:objects
+    group.push([ids.get(mesh.geometry),x,y,z,highlight.value])
+   }
+   const pose={objects:objects.concat(glass),matrix:cam.matrixWorldInverse.elements.slice(),
+    span:cam.top-cam.bottom,left:cam.left,top:cam.top,
+    portrait:scene.children[0].material.uniforms.portrait.value}
+   send(pose,false)
+   clearTimeout(timer)
+   timer=setTimeout(()=>send(pose,true),125)
+  }
+ }
+}
+export async function createViewer(onFailure){
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
+ const overview=await geometry('assets/scroll.bin')
+ const r=context?new T.WebGLRenderer({canvas,context,alpha:true,antialias:true}):softwareRenderer(overview,onFailure)
+ canvas.dataset.renderer=context?'webgl':'software'
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-50,50,50,-50,.1,700)
  const materials=Array.from({length:8},(_,kind)=>new T.ShaderMaterial({
   vertexShader,fragmentShader,side:T.DoubleSide,transparent:kind===3,depthWrite:kind!==3,
   uniforms:{kind:{value:kind},highlight:{value:0},portrait:{value:0}}
  }))
  const highlighted=materials.map(m=>{const a=m.clone();a.uniforms.highlight.value=1;return a})
- const overview=await geometry('assets/scroll.bin')
  let detail,parts,step=-1,yaw=0,pitch=0,zoom=1,x=0,expanded=false,amount=0,drag,frame=0,started=0,last=0,stepSize=100,w,h
  const focus=new V(),target=new V()
  function use(list){
@@ -218,7 +277,7 @@ export async function createViewer(){
  let loading=false
  function show(i){
   setStep(i);resize()
-  if(i<0||loading)return
+  if(i<0||loading||!context)return
   loading=true
   geometry('assets/robot.bin').then(list=>{
    detail=list

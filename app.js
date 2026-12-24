@@ -71,10 +71,8 @@ window.onkeydown=e=>{
  if(e.key==='ArrowLeft')$('#prev').click()
 }
 route()
-try{
- viewer=await createViewer()
- viewer.show(current)
-}catch(err){
+function usePosters(err){
+ viewer=null
  console.error(err)
  $('#hint').innerHTML='<a href="project-robot-assembly.html#guide">3D unavailable · Open video guide ↗</a>'
  $('.controls').hidden=true
@@ -82,3 +80,7 @@ try{
  $('#stage').classList.add('fallback')
  $('#overview').classList.add('unavailable');enableStory(current<0)
 }
+try{
+ viewer=await createViewer(usePosters)
+ viewer.show(current)
+}catch(err){usePosters(err)}
