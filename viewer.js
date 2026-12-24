@@ -1,127 +1,232 @@
 import * as T from './assets/three.js'
+import {scenes,clamp,smooth,connect} from './story.js'
 const $=s=>document.querySelector(s), canvas=$('canvas'), stage=$('#stage')
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const V=T.Vector3
-export async function createViewer(){
- const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:true})
- r.setPixelRatio(Math.min(devicePixelRatio,2))
- const scene=new T.Scene(),cam=new T.OrthographicCamera(-50,50,50,-50,.1,700)
- const light=new T.DirectionalLight(0xfffaf0,2.25)
- light.position.set(-60,120,80)
- light.target.position.y=40
- const rim=new T.DirectionalLight(0xd3ffff,2)
- rim.position.set(30,50,-70)
- scene.add(new T.HemisphereLight(0xf2faff,0x78859a,1.75),light,light.target,rim)
- const data=await fetch('assets/robot.bin')
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+
+// Soft studio lights in view space. The visor reflects two broad strip lights.
+const vertexShader=`
+ varying vec3 N;
+ varying vec3 local;
+ void main(){
+  local=position;
+  N = normalMatrix * normal;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+ }`
+const fragmentShader=`
+ varying vec3 N;
+ varying vec3 local;
+ uniform float kind;
+ uniform float highlight;
+ uniform float portrait;
+ float strip(float a, float b, float width) {
+  return exp(-pow(abs(a-b)/width,2.));
+ }
+ void main(){
+  vec3 n=normalize(N);
+  if(n.z<0.)n=-n;
+  float edge=pow(1.-n.z,3.);
+  float key=max(0.,dot(n,normalize(vec3(-.85,1.,.45))));
+  float right=max(0.,dot(n,normalize(vec3(.88,.3,-.42))));
+  float bounce=max(0.,dot(n,normalize(vec3(.55,-.3,.8))));
+  float light=.19+.62*key+.17*bounce+right*.7+edge*.12+.1*n.y;
+  float sheen=strip(n.x,-.45,.16)*strip(n.y,.52,.28)+.48*strip(n.x,.79,.075)*strip(n.y,.28,.6);
+  float tone=.13+light*.88+sheen*.17;
+  tone+=portrait*(-.15+.15*key+.05*edge);
+  float opacity=1.;
+  if(kind==1.)tone=light*.73+.18*sheen;
+  if(kind==2.)tone=.045+light*.21+.2*sheen;
+  if(kind==3.){tone=.11+light*.39+sheen*.2;opacity=.5;}
+  if(kind==4.)tone=.25+light*.75;
+  if(kind==7.){
+   float diagonal=local.x+.5*(local.y-36.);
+   tone=.045+.09*smoothstep(-10.,15.,diagonal)+.095*strip(diagonal,10.,10.);
+  }
+  if(kind==6.){
+   // Continuous curvature across the two halves of the visor.
+   vec3 glass=normalize(vec3(local.x*.072,(local.y-76.)*.065+.36,1.));
+   n=normalize(mat3(viewMatrix)*glass);
+   float g=n.x-.28*n.y;
+   tone=.022+.14*strip(g,-.43,.15)+.12*strip(g,.72,.07)+.12*strip(n.y,.55,.19);
+  }
+  vec3 color=vec3(tone)*vec3(.994,.996,1.);
+  if(kind==5.)color=vec3(.8,.16,.1)*light;
+  gl_FragColor=vec4(mix(color,vec3(1.),highlight*.32),opacity);
+ }`
+async function geometry(url){
+ const data=await fetch(url)
+ if(!data.ok)throw Error('Could not load '+url)
  const raw=await new Response(data.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const parts=[]
- function add(mesh,s,j){
-  const box=new T.Box3().setFromObject(mesh),center=box.getCenter(new V())
-  const dir=new V(center.x*1.3,center.y-37,center.z*1.3).normalize()
-  if(center.y<17)dir.set(center.x,-6,center.z).normalize()
-  parts.push({mesh,s,j,box,dir,start:mesh.position.clone(),dist:center.y>60?32:21})
-  scene.add(mesh)
- }
- const colors=[0xe2e6ec,0x91a2ac,0x243041,0x314757,0x00ab9c,0xe84b37,0x071727]
  for(let p=0;p<raw.byteLength;){
   const [s,j,c,n,m]=new Uint32Array(raw.slice(p,p+20));p+=20
   const v=new Int16Array(raw,p,n*3);p+=n*6
   const end=p+m*(n>65535?4:2)
   const indices=n>65535?new Uint32Array(raw.slice(p,end)):new Uint16Array(raw,p,m)
   p=end
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(v,x=>x/300),3))
-  geo.setIndex(new T.BufferAttribute(indices,1));geo.computeVertexNormals()
-  const mat=new T.MeshPhongMaterial({color:colors[c],shininess:c===6?80:28,specular:c===6?0x52627a:0x252525,transparent:c===3,opacity:c===3?.62:1,side:T.DoubleSide})
-  add(new T.Mesh(geo,mat),s,j)
+  const geo=new T.BufferGeometry(),positions=new Float32Array(v.length)
+  for(let k=0;k<v.length;k++)positions[k]=v[k]/300
+  geo.setAttribute('position',new T.BufferAttribute(positions,3))
+  geo.setIndex(new T.BufferAttribute(indices,1));geo.computeVertexNormals();geo.computeBoundingBox()
+  const box=geo.boundingBox,center=box.getCenter(new V())
+  const dir=new V(center.x,center.y<17?-4:5,center.z)
+  if(j===135)dir.set(0,1,6)
+  if(j===67)dir.set(0,1,-3)
+  if(j===65&&s===68)dir.set(0,1,3)
+  dir.normalize()
+  const chapter=scenes.findIndex(a=>s<=a[3])
+  const [, ,first,last]=scenes[chapter]
+  const when=chapter+(chapter===0?.46:.93)+(s-first)/Math.max(1,last-first)*(chapter===0?.91:.5)+(j%4)*.021
+  parts.push({geo,s,j,c:j===135?7:c,box,dir,when,dist:center.y>60?25:17})
+  if(parts.length%32===0)await new Promise(done=>setTimeout(done,0))
  }
- // Simulated display content sits just above the glass.
- const screen=document.createElement('canvas');screen.width=1024;screen.height=576
- const ctx=screen.getContext('2d'),bg=ctx.createLinearGradient(0,0,900,570)
- bg.addColorStop(0,'#182c44');bg.addColorStop(1,'#06141e');ctx.fillStyle=bg;ctx.fillRect(0,0,1024,576)
- for(let i=0;i<22;i++){
-  ctx.beginPath();ctx.strokeStyle='#27dfca44';ctx.lineWidth=2
-  ctx.moveTo(-10,350+i*12);ctx.bezierCurveTo(400,740-i*16,610,210+i*22,1040,410+i*6);ctx.stroke()
+ return parts
+}
+export async function createViewer(){
+ const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
+ r.setClearColor(0,0)
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-50,50,50,-50,.1,700)
+ const materials=Array.from({length:8},(_,kind)=>new T.ShaderMaterial({
+  vertexShader,fragmentShader,side:T.DoubleSide,transparent:kind===3,depthWrite:kind!==3,
+  uniforms:{kind:{value:kind},highlight:{value:0},portrait:{value:0}}
+ }))
+ const highlighted=materials.map(m=>{const a=m.clone();a.uniforms.highlight.value=1;return a})
+ const overview=await geometry('assets/scroll.bin')
+ let detail,parts,step=-1,yaw=0,pitch=0,zoom=1,x=0,expanded=false,amount=0,drag,frame=0,started=0,last=0,stepSize=100,w,h
+ const focus=new V(),target=new V()
+ function use(list){
+  if(parts===list)return
+  scene.clear();parts=list
+  for(const p of parts){
+   p.mesh??=new T.Mesh(p.geo,materials[p.c])
+   scene.add(p.mesh)
+  }
  }
- ctx.font='800 102px Manrope, sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('CogniCare',512,332)
- ctx.strokeStyle='#46efdc';ctx.lineWidth=14;ctx.lineCap='round';ctx.lineJoin='round'
- ctx.beginPath();ctx.moveTo(417,164);for(const pt of [[467,164],[493,111],[526,206],[553,150],[568,164],[607,164]])ctx.lineTo(...pt);ctx.stroke()
- const tex=new T.CanvasTexture(screen);tex.colorSpace=T.SRGBColorSpace
- const display=new T.Mesh(new T.PlaneGeometry(33.2,19.4),new T.MeshBasicMaterial({map:tex}))
- display.rotation.x=-Math.PI/6;display.position.set(-.16,37.34,17.29);add(display,93,135)
- const eyes=[]
- for(const side of [-1,1]){
-  const eye=new T.Mesh(new T.CapsuleGeometry(.78,1.65,8,18),new T.MeshBasicMaterial({color:0x56ffed}))
-  eye.position.set(side*4.45,76,8.95);eye.rotation.x=-.36
-  add(eye,75,65);eyes.push(eye)
- }
- let step=-1,yaw=.48,pitch=.21,zoom=1,size=112,focus=new V(),expanded=false,start=0,amount=0,drag,last=0,dirty=true,visible=true
- const home=()=>step<0
  function setStep(i){
-  step=i;expanded=false;amount=0;zoom=1;start=performance.now();dirty=true
-  const box=new T.Box3()
-  const all=i<0||!parts.some(p=>p.s===i)
+  step=i;expanded=false;amount=0;zoom=1;yaw=pitch=0
+  $('#explode span').textContent='Exploded view'
+  use(i<0?overview:detail||overview)
+  started=performance.now()
+  if(i<0)return
+  const box=new T.Box3(),all=!parts.some(p=>p.s===i)
   $('#replay').textContent=all?'↻ Reset view':'↻ Replay 3D'
-  for(const a of parts){
-   a.mesh.visible=i<0||a.s<=i
-   if(a.mesh.visible&&(all||a.s===i))box.union(a.box)
+  for(const p of parts){
+   p.mesh.visible=p.s<=i
+   if(p.mesh.visible&&(all||p.s===i))box.union(p.box)
+   p.mesh.material=(p.s===i?highlighted:materials)[p.c]
   }
   box.getCenter(focus)
-  size=home()?114:Math.min(119,Math.max(27,box.getSize(new V()).length()*1.35))
-  if(home())focus.set(0,38,0)
-  yaw=home()?.48:[34,51,55,69,71,75,77,78,83,84,85,86,87,88].includes(i)?2.75:[29,31,32,33].includes(i)?-1.18:i===35?1.18:.52
-  pitch=home()?.19:i<=6&&i>=4?-.8:i<50?.66:.26
+  stepSize=Math.min(119,Math.max(27,box.getSize(new V()).length()*1.35))
+  yaw=[34,51,55,69,71,75,77,78,83,84,85,86,87,88].includes(i)?2.75:[29,31,32,33].includes(i)?-1.18:i===35?1.18:.52
+  pitch=i<=6&&i>=4?-.8:i<50?.66:.26
   if(i===75)pitch=.05
   if(i>=43&&i<=49)pitch=1.15
-  return [size,...focus.toArray()]
+  return [stepSize,...focus.toArray()]
  }
- function draw(t,still=false){
-  const w=stage.clientWidth,h=stage.clientHeight
-  if(!w||!h)return
-  const elapsed=(t-start)/1000
-  const phase=reduce||still?1:1-Math.pow(1-Math.min(1,Math.max(0,elapsed/1.2)),4)
-  const spin=home()&&!still&&!reduce&&!drag?.13*Math.sin(t*.00055):0
-  const a=yaw+spin
-  const d=size*Math.max(1,(home()?.6:.92)*h/w)*(1+amount*.6)/zoom/2
-  cam.top=d;cam.bottom=-d;cam.left=-d*w/h;cam.right=-cam.left;cam.updateProjectionMatrix()
-  cam.position.set(Math.sin(a)*Math.cos(pitch),Math.sin(pitch),Math.cos(a)*Math.cos(pitch)).multiplyScalar(260).add(focus)
-  cam.lookAt(focus)
+ function camera(a,b,size,offset=0,lift=0){
+  const d=size*.5
+  cam.top=d+lift;cam.bottom=-d+lift
+  cam.left=-d*w/h-offset;cam.right=d*w/h-offset
+  cam.updateProjectionMatrix()
+  cam.position.set(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(260).add(target)
+  cam.lookAt(target)
+ }
+ function drawStory(){
+  const portrait=1-smooth(x/.95)
+  const mobile=w<=760&&h>500
+  const full=document.fullscreenElement===stage
+  for(const m of materials)m.uniforms.portrait.value=portrait
+  const index=Math.min(6,Math.max(0,Math.floor(x+.16)-1))
+  const next=scenes[index],prev=scenes[Math.max(0,index-1)]
+  const f=smooth((x-index-.84)/.57)
+  const mix=k=>prev[k]+(next[k]-prev[k])*f
+  const final=index===6
+  const size=mix(5)*(full?1:mobile?Math.max(1.67,.84*h/w):Math.max(1,1.78*h/w))*(1+amount*.54)/(final?zoom:1)
+  const initial=Math.max(43,30*h/w)
+  const slide=smooth((x-.06)/.91)
+  target.set(0,T.MathUtils.lerp(87-initial*(mobile?.144:.088),mix(4),slide),0)
+  const turn=.12*Math.sin(Math.PI*clamp(x-index-.84))
+  const a=T.MathUtils.lerp(.52,mix(6)+(final?yaw:turn),slide)
+  const b=T.MathUtils.lerp(.025,mix(7)+(final?pitch:0),slide)
+  camera(a,b,T.MathUtils.lerp(initial,size,slide)+24*Math.sin(slide*Math.PI),
+   full||mobile?0:size*w/h*.217*slide,full||!mobile?0:size*(.1+.045*smooth(x-6.65))*slide)
   for(const p of parts){
+   const reveal=x<1&&p.s>8
+   const u=reveal?1:smooth((x-p.when+.08)/.37)
+   const inside=(x>3.2&&[78,79].includes(p.j))||(x>6.98&&[63,64,66,69,70,71,72].includes(p.j))
+   p.mesh.visible=reveal?(p.s>=43&&p.s!==69&&p.s!==93&&p.s!==92):u>0&&(!inside||amount>.015)
    if(!p.mesh.visible)continue
-   const moving=p.s===step
-   p.mesh.position.copy(p.start).addScaledVector(p.dir,amount*p.dist)
-   if(moving)p.mesh.position.addScaledVector(p.dir,(1-phase)*size*.43)
-   if(p.mesh.material.emissive)p.mesh.material.emissive.setHex(moving?0x006b61:0)
+   p.mesh.material=materials[p.c]
+   if(reveal){
+    p.mesh.position.copy(p.dir).multiplyScalar(smooth((x-.22)/.73)*27)
+    p.mesh.position.y+=smooth((x-.2)/.83)*115
+   }else{
+    p.mesh.position.copy(p.dir).multiplyScalar((1-u)*(p.s<=8?28:48)+amount*p.dist)
+   }
   }
-  for(const e of eyes)e.scale.y=reduce||still?1:1-.92*Math.pow(Math.max(0,Math.cos(t*.0014)),180)
+ }
+ function drawStep(t,still){
+  for(const m of materials)m.uniforms.portrait.value=0
+  target.copy(focus)
+  camera(yaw,pitch,stepSize*Math.max(1,.92*h/w)/zoom)
+  const phase=motion.matches||still?1:1-Math.pow(1-clamp((t-started)/1100),3)
+  for(const p of parts)if(p.mesh.visible)p.mesh.position.copy(p.dir).multiplyScalar(p.s===step?(1-phase)*stepSize*.43:0)
+  return phase<1
+ }
+ function draw(t){
+  frame=0
+  if(!w||!h)return
+  const delta=Number(expanded)-amount
+  amount+=motion.matches||Math.abs(delta)<.002?delta:delta*(1-Math.exp(-Math.min(48,t-last)/120))
+  last=t
+  const animate=step<0?drawStory():drawStep(t,false)
   r.render(scene,cam)
+  if(animate||amount!==Number(expanded))request()
  }
- function loop(t){
-  requestAnimationFrame(loop)
-  if(!visible||document.hidden)return
-  const diff=Number(expanded)-amount
-  if(Math.abs(diff)>.001){amount+=reduce?diff:diff*.14;dirty=true}
-  if(!dirty&&(reduce||(!home()&&t-start>1450)||t-last<40))return
-  dirty=false;last=t;draw(t)
+ function request(){if(!frame)frame=requestAnimationFrame(draw)}
+ function resize(){
+  const changed=w!==stage.clientWidth||h!==stage.clientHeight
+  w=stage.clientWidth;h=stage.clientHeight
+  if(!w||!h)return
+  const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt(2150000/(w*h)))
+  if(changed)r.setDrawingBufferSize(w,h,ratio)
+  request()
  }
- function resize(){r.setSize(stage.clientWidth,stage.clientHeight,false);dirty=true}
  new ResizeObserver(resize).observe(stage)
- new IntersectionObserver(([e])=>{visible=e.isIntersecting;dirty=true}).observe(stage)
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
  canvas.onpointermove=e=>{
   if(!drag)return
-  yaw-=(e.clientX-drag[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.008,-1.5,1.5)
-  drag=[e.clientX,e.clientY];dirty=true
+  yaw-=(e.clientX-drag[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.008,-1.55,1.3)
+  drag=[e.clientX,e.clientY];request()
  }
  canvas.onlostpointercapture=()=>drag=null
- function scale(f){zoom=T.MathUtils.clamp(zoom*f,.38,3.5);dirty=true}
+ function scale(f){zoom=T.MathUtils.clamp(zoom*f,.38,3.5);request()}
  $('#plus').onclick=()=>scale(1.25);$('#minus').onclick=()=>scale(.8)
- $('#reset').onclick=()=>{setStep(step);label()}
+ $('#reset').onclick=()=>{setStep(step);request()}
  $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen()
  if(!document.fullscreenEnabled)$('#full').hidden=true
- function label(){$('#explode span').textContent=expanded?'Assembled view':'Exploded view';$('.shade').hidden=expanded}
- $('#explode').onclick=()=>{expanded=!expanded;label()}
+ $('#explode').onclick=()=>{
+  expanded=!expanded
+  $('#explode span').textContent=expanded?'Assembled view':'Exploded view';request()
+ }
  $('#hint').textContent='↔  Drag to rotate'
- resize();setStep(-1);loop(performance.now())
- return {show(i){setStep(i);label();resize()},check:setStep,snapshot(i){setStep(i);size=i===94?112:i>=50?110:76;resize();draw(performance.now(),true);return canvas.toDataURL('image/webp',.92)}}
+ connect(value=>{
+  if(value<7&&x>=7)setStep(-1)
+  if(value===x)return
+  x=value;request()
+ })
+ let loading=false
+ function show(i){
+  setStep(i);resize()
+  if(i<0||loading)return
+  loading=true
+  geometry('assets/robot.bin').then(list=>{
+   detail=list
+   if(step>=0){
+    const state=[yaw,pitch,zoom,started]
+    setStep(step);[yaw,pitch,zoom,started]=state;request()
+   }
+  }).catch(()=>{loading=false;$('#hint').textContent='Lightweight model'})
+ }
+ return {show}
 }

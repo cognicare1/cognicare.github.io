@@ -66,7 +66,7 @@
    "summary": "Nine printed panels give CogniCare its look."
   }
  ],
- "cadBase": "https://github.com/tanvir-a0/CogniCare-Assembly-Documentation-2/blob/main/",
+ "cadBase": "https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/",
  "hardware": {
   "m5-csk": {
    "name": "M5 countersunk socket screw",
