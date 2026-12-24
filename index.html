@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CogniCare · Interactive robot assembly guide</title>
+<meta name="description" content="Explore CogniCare in 3D and build your own socially assistive robot in 95 illustrated steps.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 44 44"><rect x="2" y="6" width="40" height="32" rx="14" fill="#008b82"/><rect x="7" y="12" width="30" height="19" rx="9" fill="white"/><path d="M16 19v5m12-5v5" stroke="#008b82" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 10 5.5v10L12 23 2 17.5v-10Zm0 21V12L2 7m10 5 10-5"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="brand" href="./"><svg><use href="#logo"/></svg>CogniCare</a>
+<nav><a href="#overview">Overview</a><a href="#assembly">Assembly guide</a><a href="project-robot-assembly.html#prints">Parts library</a></nav>
+<a class="git btn" href="https://github.com/cognicare1/cognicare.github.io"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 1a11 11 0 0 0-3.48 21.43c.55.1.75-.24.75-.53v-2.07c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.69.08-.68.08-.68 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.91.1-.71.39-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.12a10.5 10.5 0 0 1 5.52 0c2.1-1.42 3.02-1.12 3.02-1.12.6 1.51.23 2.63.11 2.91.71.77 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.75 1.01.75 2.04v3.05c0 .29.2.64.76.53A11 11 0 0 0 12 1"/></svg>GitHub ↗</a>
+</div></header>
+<main>
+<section id="overview"><div class="wrap hero">
+<div class="intro"><small>Socially assistive robotics</small>
+<h1>Cogni<span>Care</span></h1>
+<p>Build a desktop humanoid robot with expressive eyes, a moving head and a 16-inch touchscreen. Explore the design in 3D, then assemble it step by step.</p>
+<div class="row"><a class="btn primary" href="#build/1">Start building <svg><use href="#arrow"/></svg></a><button id="explode"><svg><use href="#layers"/></svg><span>Exploded view</span></button></div>
+<div class="stats"><div><b>09</b>Chapters</div><div><b>95</b>Build steps</div><div><b>80</b>Printed parts</div></div>
+</div>
+<div id="home"><div id="stage">
+<div class="orbit"></div><div class="shade"></div>
+<canvas aria-label="Interactive 3D model of CogniCare"></canvas>
+<div id="hint">Loading 3D model…</div>
+<div class="controls">
+<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="reset" aria-label="Reset view"><svg><use href="#rotate"/></svg></button>
+<button id="full" aria-label="Toggle full screen"><svg><use href="#expand"/></svg></button></div>
+</div></div>
+</div></section>
+<section id="assembly" class="wrap">
+<div class="row between"><h2>Assembly guide</h2><a href="project-robot-assembly.html#overview">Tools &amp; preparation ↗</a></div>
+<div id="cards"></div>
+</section>
+<section id="build" class="wrap" hidden>
+<div class="row between"><a href="#assembly">← All chapters</a><a href="project-robot-assembly.html#kit">Kit &amp; tools ↗</a></div>
+<div class="workspace"><div id="mount"></div><article>
+<select id="step" aria-label="Choose a step"></select><progress max="95"></progress>
+<div id="details" aria-live="polite"></div>
+<div class="row"><button id="prev">Back</button><button id="next" class="primary">Next step →</button></div>
+<div class="row"><button id="replay">↻ Replay 3D</button><button id="watch">▷ Watch clip</button></div>
+</article></div></section>
+</main>
+<footer class="wrap">CogniCare · Tanvir Ahmed Prova <a href="project-robot-assembly.html">Original video guide ↗</a></footer>
+<dialog><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
