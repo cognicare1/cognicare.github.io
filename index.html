@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CogniCare · Interactive robot assembly guide</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161617'/%3E%3Cpath d='M23 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
-<meta name="description" content="Explore CogniCare in 3D and build your own socially assistive robot in 95 illustrated steps.">
+<meta name="description" content="Explore CogniCare in 3D. Build the tabletop robot in 95 steps and see how to separate, transport and reconnect its two modules.">
 <link rel="modulepreload" href="assets/three.js">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -14,10 +14,12 @@
 <symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
 <symbol id="rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="powerIcon" viewBox="0 0 24 24"><path d="M12 2v10M6.4 5.8a9 9 0 1 0 11.2 0"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
 </svg>
 <header><div class="wrap">
 <a class="brand" href="#overview">CogniCare</a>
-<nav><a href="#overview">Overview</a><a href="project-robot-assembly.html#prints">Parts library</a><a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation">CAD files ↗</a></nav>
+<nav><a href="#overview">Overview</a><a href="#transport">Transport</a><a href="project-robot-assembly.html#prints">Parts library</a><a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation">CAD files ↗</a></nav>
 <a class="btn" href="#assembly">Assembly guide <svg><use href="#arrow"/></svg></a>
 </div></header>
 <main>
@@ -27,6 +29,7 @@
 <canvas aria-label="CogniCare assembly in 3D"></canvas>
 <div id="hint">Loading 3D model…</div>
 <div class="controls">
+<button id="power" hidden aria-label="Replay screen startup" title="Replay screen startup"><svg><use href="#powerIcon"/></svg></button>
 <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
 <button id="reset" aria-label="Reset view"><svg><use href="#rotate"/></svg></button>
 <button id="full" aria-label="Toggle full screen"><svg><use href="#expand"/></svg></button></div>
@@ -53,6 +56,29 @@
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/CogniCare%20Robot%20BOM.xlsx">Bill of materials ↗</a></div>
 <div id="cards"></div>
 </section>
+<section id="transport" aria-labelledby="moveTitle">
+<div class="wrap">
+<small>Transport guide</small>
+<div class="row between"><h2 id="moveTitle">Moving CogniCare.</h2>
+<button id="split" hidden><svg><use href="#cube"/></svg>View in 3D</button></div>
+<p>The upper body lifts off the computer base at the hip. A printed stand keeps the gear and servo clear of the table.</p>
+<div class="travel" role="region" aria-label="Transport photos" aria-roledescription="carousel">
+<button id="photo" aria-label="Enlarge transport photo"><span><svg><use href="#expand"/></svg></span></button>
+<div class="travelCopy">
+<div aria-live="polite" aria-atomic="true">
+<small id="photoIndex"></small><h3 id="photoTitle"></h3><p id="photoText"></p>
+</div>
+<div id="photoActions"><button id="backPhoto" aria-label="Previous photo"><svg><use href="#arrow"/></svg></button>
+<div id="photoSteps"></div>
+<button id="nextPhoto" aria-label="Next photo"><svg><use href="#arrow"/></svg></button></div>
+</div></div>
+<div class="resources">
+<a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Robot%20Temporary%20Base%20During%20Transportation.step">Transport stand STEP ↗</a>
+<a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Robot%20Temporary%20Base%20During%20Transportation.stl">Transport stand STL ↗</a>
+<a href="#build/48">Hip assembly →</a><a href="#build/94">Touchscreen mount →</a>
+</div>
+</div>
+</section>
 <section id="build" class="wrap" hidden>
 <div class="row between"><a href="#assembly">← All chapters</a><a href="project-robot-assembly.html#kit">Kit &amp; tools ↗</a></div>
 <div class="workspace"><div id="mount"></div><article>
@@ -63,6 +89,15 @@
 </article></div></section>
 </main>
 <footer class="wrap"><a href="https://github.com/cognicare1/cognicare.github.io">CogniCare · Tanvir Ahmed Prova ↗</a> <a href="project-robot-assembly.html">Original video guide ↗</a></footer>
-<dialog><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
-<script type="module" src="app.js"></script>
+<dialog id="clip"><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
+<dialog id="largePhoto" aria-label="Transport photo"><button class="dismiss" aria-label="Close photo">×</button><img alt=""></dialog>
+<dialog id="separation" aria-labelledby="splitTitle">
+<button class="dismiss" aria-label="Close 3D view">×</button>
+<div id="splitMount"></div>
+<input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Transport animation position">
+<div class="splitCaption"><div><h3 id="splitTitle">Separating the modules</h3>
+<p>After disconnecting the cables and removing the screen and hip bolts, lift the body straight up, then lower it onto the stand.</p></div>
+<button id="replaySplit"><svg><use href="#rotate"/></svg>Replay</button></div>
+</dialog>
+<script type="module" src="app.js?v=3"></script>
 </body></html>

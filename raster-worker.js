@@ -1,6 +1,7 @@
 // Software rendering for the orthographic CAD viewer. Geometry stays in
 // this worker across frames. Turning parts supply their own view matrix.
 let parts, detailed, width, height, rgba, depth, screen, background
+let levels
 
 function resize(w,h){
  if(width===w && height===h)return
@@ -36,7 +37,7 @@ function light(nx,ny,nz,kind,x,y,portrait){
 
 // Barycentric interpolation with a depth buffer. Test only the screen
 // rectangle occupied by each triangle and increment edge values per pixel.
-function triangles(indices,kind){
+function triangles(indices,kind,lcd){
  const glass=kind===3
  for(let k=0;k<indices.length;k+=3){
   const a=indices[k]*4,b=indices[k+1]*4,c=indices[k+2]*4
@@ -55,6 +56,14 @@ function triangles(indices,kind){
   const ux=cy/det,uy=-cx/det,vx=-by/det,vy=bx/det
   const bz=screen[b+2]-z,cz=screen[c+2]-z
   const bl=screen[b+3]-l,cl=screen[c+3]-l
+  const face=lcd&&lcd.front[indices[k]]&&lcd.front[indices[k+1]]&&lcd.front[indices[k+2]]
+  let s,t,su,tu,sv,tv
+  if(face){
+   const pos=lcd.position,i=indices[k]*3,j=indices[k+1]*3,h=indices[k+2]*3
+   s=(pos[i]+17.36)/34.4;t=(45.75-pos[i+1])/16.758
+   su=(pos[j]-pos[i])/34.4;tu=(pos[i+1]-pos[j+1])/16.758
+   sv=(pos[h]-pos[i])/34.4;tv=(pos[i+1]-pos[h+1])/16.758
+  }
   for(let row=startY;row<=endY;row++){
    let u=(startX-x)*ux+(row-y)*uy,v=(startX-x)*vx+(row-y)*vy
    let offset=row*width+startX
@@ -64,6 +73,19 @@ function triangles(indices,kind){
     if(d<=depth[offset])continue
     depth[offset]=d
     let value=Math.max(0,Math.min(255,l+u*bl+v*cl))|0
+    if(face){
+     const px=s+u*su+v*sv,py=t+u*tu+v*tv
+     if(px>=0&&py>=0&&px<1&&py<1){
+      const {start,home,on,fade}=lcd
+      const i=((py*start.height|0)*start.width+(px*start.width|0))*4
+      const a=(1-on)*value,b=on*(1-fade),c=on*fade
+      const red=a+b*start.data[i]+c*home.data[i]
+      const green=a+b*start.data[i+1]+c*home.data[i+1]
+      const blue=a+b*start.data[i+2]+c*home.data[i+2]
+      rgba[offset]=0xff000000|(red|0)|(green<<8)|(blue<<16)
+      continue
+     }
+    }
     if(kind===5){
      rgba[offset]=0xff1a29cc
     }else if(glass && background[offset]){
@@ -76,7 +98,7 @@ function triangles(indices,kind){
  }
 }
 
-function render({w,h,matrix,scale,ox,oy,objects,portrait,guide,sharp,rect}){
+function render({w,h,matrix,scale,ox,oy,objects,portrait,guide,sharp,rect,power}){
  resize(w,h)
  depth.fill(-Infinity)
  rgba.fill(0)
@@ -104,13 +126,22 @@ function render({w,h,matrix,scale,ox,oy,objects,portrait,guide,sharp,rect}){
    const l=light(m[0]*a+m[4]*b+m[8]*c,m[1]*a+m[5]*b+m[9]*c,m[2]*a+m[6]*b+m[10]*c,kind,x,y,portrait)
    screen[j+3]=highlight ? .68*l+81.6 : l
   }
-  triangles(index,kind)
+  let lcd
+  if(kind===7&&levels&&power[0]>0){
+   // Only the outward-facing glass plane of the ViewSonic gets the image.
+   const front=new Uint8Array(position.length/3)
+   for(let i=0;i<front.length;i++)front[i]=position[i*3+1]*.5+position[i*3+2]*.8660254>33.47
+   const [start,home]=levels[scale<12?0:scale<24?1:2]
+   lcd={start,home,position,front,on:power[0],fade:power[1]}
+  }
+  triangles(index,kind,lcd)
  }
  const pixels=rgba.buffer
  postMessage({pixels,w,h,rect},[pixels])
 }
 
 onmessage=({data})=>{
+ if(data.levels){levels=data.levels;return}
  if(data.parts){
   if(data.detail)detailed=data.parts
   else parts=data.parts

@@ -20,6 +20,9 @@ const fragmentShader=`
  uniform float kind;
  uniform float highlight;
  uniform float portrait;
+ uniform vec2 power;
+ uniform sampler2D welcome;
+ uniform sampler2D home;
  float strip(float a, float b, float width) {
   return exp(-pow(abs(a-b)/width,2.));
  }
@@ -51,6 +54,13 @@ const fragmentShader=`
    tone=.022+.14*strip(g,-.43,.15)+.12*strip(g,.72,.07)+.12*strip(n.y,.55,.19);
   }
   vec3 color=vec3(tone)*vec3(.994,.996,1.);
+  if(kind==7. && power.x>0. && dot(local.yz,vec2(.5,.8660254))>33.47){
+   vec2 uv=vec2((local.x+17.36)/34.4,(45.75-local.y)/16.758);
+   if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.)))){
+    vec3 ui=mix(texture2D(welcome,uv).rgb,texture2D(home,uv).rgb,power.y);
+    color=mix(color,ui,power.x);
+   }
+  }
   if(kind==5.)color=vec3(.8,.16,.1)*light;
   gl_FragColor=vec4(mix(color,vec3(1.),highlight*.32),opacity);
  }`
@@ -90,7 +100,7 @@ async function geometry(url){
    geo.setAttribute('position',new T.BufferAttribute(xyz,3))
    geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingBox()
    const box=geo.boundingBox,center=box.getCenter(new V())
-   const path=routeFor(s,j,Math.sign(center.x),c)
+   const path=j===138?{s,moves:[]}:routeFor(s,j,Math.sign(center.x),c)
    // The free exploded view spreads components radially for inspection.
    const dir=new V(center.x,center.y<17?-4:5,center.z)
    if(j===135)dir.set(0,1,6)
@@ -110,7 +120,7 @@ function softwareRenderer(parts,onFailure){
  const ctx=canvas.getContext('2d',{alpha:true})
  if(!ctx)throw Error('Canvas unavailable')
  // Keep the worker's cropped-frame protocol in sync across cached deployments.
- const worker=new Worker(new URL('./raster-worker.js?v=2',import.meta.url))
+ const worker=new Worker(new URL('./raster-worker.js?v=3',import.meta.url))
  worker.onerror=event=>{worker.terminate();onFailure(event.message)}
  const ids=new Map()
  function sendParts(list,detail){
@@ -168,6 +178,18 @@ function softwareRenderer(parts,onFailure){
   }
  }
  return {
+  screens(images){
+   // Downsample once for small on-screen displays, including the phone view.
+   const levels=[320,640,1280].map(width=>images.map(img=>{
+    const surface=document.createElement('canvas')
+    surface.width=width;surface.height=width*9/16
+    const ctx=surface.getContext('2d')
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(img,0,0,width,surface.height)
+    return ctx.getImageData(0,0,width,surface.height)
+   }))
+   worker.postMessage({levels})
+  },
   addDetail(list){
    sendParts(list,true)
    if(lastPose?.guide&&!busy)send(lastPose,true)
@@ -192,6 +214,7 @@ function softwareRenderer(parts,onFailure){
     span:cam.top-cam.bottom,left:cam.left,top:cam.top,
     portrait:scene.children[0].material.uniforms.portrait.value}
    pose.guide=stage.parentElement.id==='mount'
+   pose.power=scene.userData.power.toArray()
    lastPose=pose
    send(pose,false)
    clearTimeout(timer)
@@ -201,17 +224,62 @@ function softwareRenderer(parts,onFailure){
 }
 export async function createViewer(onFailure){
  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
- const overview=await geometry('assets/scroll.bin?v=2')
+ const [overview,stand]=await Promise.all([geometry('assets/scroll.bin?v=2'),
+  geometry('assets/transport/stand.bin').catch(()=>[])])
+ overview.push(...stand)
  const r=context?new T.WebGLRenderer({canvas,context,alpha:true,antialias:true}):softwareRenderer(overview,onFailure)
  canvas.dataset.renderer=context?'webgl':'software'
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-50,50,50,-50,.1,700)
  const materials=Array.from({length:8},(_,kind)=>new T.ShaderMaterial({
   vertexShader,fragmentShader,side:T.DoubleSide,transparent:kind===3,depthWrite:kind!==3,
-  uniforms:{kind:{value:kind},highlight:{value:0},portrait:{value:0}}
+  uniforms:{kind:{value:kind},highlight:{value:0},portrait:{value:0},
+   power:{value:new T.Vector2()},welcome:{value:null},home:{value:null}}
  }))
  const highlighted=materials.map(m=>{const a=m.clone();a.uniforms.highlight.value=1;return a})
  let detail,parts,step=-1,yaw=0,pitch=0,zoom=1,x=0,expanded=false,amount=0,drag,frame=0,started=0,last=0,stepSize=100,w,h
  const focus=new V(),target=new V()
+ const power=scene.userData.power=materials[7].uniforms.power.value
+ let ready=false,boot=0,hold
+ const timeline=$('#timeline')
+ let onScreen=true
+ new IntersectionObserver(([entry])=>{
+  onScreen=entry.isIntersecting
+  if(onScreen)request()
+  else if(step===-1){boot=0;clearTimeout(hold)}
+ }).observe(stage)
+ let seek=null
+ timeline.oninput=()=>{seek=timeline.valueAsNumber/1000;request()}
+ Promise.all(['start','home'].map(async name=>{
+  const img=new Image()
+  img.src='assets/display/'+name+'.webp'
+  await img.decode()
+  return img
+ })).then(images=>{
+  if(context){
+   for(const [i,name] of ['welcome','home'].entries()){
+    const texture=new T.Texture(images[i])
+    texture.flipY=false;texture.needsUpdate=true
+    materials[7].uniforms[name].value=texture
+   }
+  }else r.screens(images)
+  ready=true;request()
+ }).catch(()=>{ /* Keep the unpowered CAD face if the screenshots are offline. */ })
+ $('#power').onclick=()=>{boot=0;request()}
+ function startScreen(t){
+  const enabled=ready&&((step===-1&&x>=6.96&&amount<.02&&!expanded)||step===94)
+  $('#power').hidden=!enabled||motion.matches
+  if(!enabled){boot=0;power.set(0,0);return false}
+  if(!boot)boot=t
+  const elapsed=motion.matches?3000:t-boot
+  power.set(smooth(elapsed/440),smooth((elapsed-1900)/550))
+  // Sleep through the hold on the greeting, then wake for the crossfade.
+  if(elapsed>=440&&elapsed<1900){
+   clearTimeout(hold)
+   hold=setTimeout(request,1901-elapsed)
+   return false
+  }
+  return elapsed<2450
+ }
  function use(list){
   if(parts===list)return
   scene.clear();parts=list
@@ -221,6 +289,9 @@ export async function createViewer(onFailure){
   }
  }
  function setStep(i){
+  clearTimeout(hold)
+  boot=0
+  seek=null
   step=i;expanded=false;amount=0;zoom=1;yaw=pitch=0
   $('#explode span').textContent='Exploded view'
   use(i<0?overview:detail||overview)
@@ -290,6 +361,7 @@ export async function createViewer(onFailure){
   camera(a,b,T.MathUtils.lerp(initial,size,slide)+24*Math.sin(slide*Math.PI),
    full||mobile?0:size*w/h*.217*slide,full||!mobile?0:size*(.1+.045*smooth(x-6.65))*slide)
   for(const p of parts){
+   if(p.j===138){p.mesh.visible=false;continue}
    const reveal=x<1&&p.s>8
    const inside=(time>43&&[78,79].includes(p.j))||
     (time>79&&[64,66].includes(p.j))||
@@ -310,20 +382,46 @@ export async function createViewer(onFailure){
  function drawStep(t,still){
   for(const m of materials)m.uniforms.portrait.value=0
   target.copy(focus)
-  camera(yaw,pitch,stepSize*Math.max(1,.92*h/w)/zoom)
+  const size=stepSize*Math.max(1,.92*h/w)/zoom
+  camera(yaw,pitch,size,0,step===94&&h<500?-size*.08:0)
   const phase=motion.matches||still?1:clamp((t-started)/1350)
   for(const p of parts)if(p.mesh.visible)place(p,step+phase,p.mesh.position,p.mesh.rotation)
   return phase<1
  }
+ function drawTransport(t){
+  // Keep both supports on the same table. First clear the opening, then
+  // translate the entire upper module, then lower it onto the printed stand.
+  const phase=seek??(motion.matches?1:clamp((t-started)/4600))
+  timeline.value=Math.round(phase*1000)
+  timeline.style.setProperty('--played',phase*100+'%')
+  timeline.setAttribute('aria-valuetext',Math.round(phase*100)+'%')
+  const lift=smooth((phase-.08)/.23)
+  const across=smooth((phase-.31)/.34)
+  const lower=smooth((phase-.65)/.32)
+  const standY=5.886-.2, seatY=standY-16.29
+  for(const m of materials)m.uniforms.portrait.value=0
+  target.set(0,40-9*lower,0)
+  camera(.4+yaw,.32+pitch,Math.max(135-18*lower,121*h/w)/zoom)
+  for(const p of parts){
+   p.mesh.visible=p.j!==135
+   p.mesh.rotation.y=0
+   p.mesh.material=materials[p.c]
+   if(p.j===138)p.mesh.position.set(-23,standY,0)
+   else if(p.s<43)p.mesh.position.set(23,0,0)
+   else p.mesh.position.set(23-46*across,14*lift+(seatY-14)*lower,0)
+  }
+  return seek===null&&phase<1
+ }
  function draw(t){
   frame=0
-  if(!w||!h)return
+  if(!w||!h||(!onScreen&&step===-1))return
   const delta=Number(expanded)-amount
   amount+=motion.matches||Math.abs(delta)<.002?delta:delta*(1-Math.exp(-Math.min(48,t-last)/120))
   last=t
-  const animate=step<0?drawStory():drawStep(t,false)
+  const animate=step===-2?drawTransport(t):step<0?drawStory():drawStep(t,false)
+  const starting=startScreen(t)
   r.render(scene,cam)
-  if(animate||amount!==Number(expanded))request()
+  if(animate||starting||amount!==Number(expanded))request()
  }
  function request(){if(!frame)frame=requestAnimationFrame(draw)}
  function resize(){
@@ -371,5 +469,5 @@ export async function createViewer(onFailure){
    }
   }).catch(()=>{loading=false;$('#hint').textContent='Lightweight model'})
  }
- return {show}
+ return {show,canSplit:stand.length>0}
 }
