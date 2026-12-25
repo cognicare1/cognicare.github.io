@@ -303,6 +303,25 @@ body:has(dialog[open]){overflow:hidden}
 #prepCards button{background:white;flex-direction:column;height:auto;gap:14px;padding:18px 8px 14px;border:1px solid var(--line);border-radius:17px}
 #prepCards img{width:100%;height:94px;object-fit:contain}
 #prepare{scroll-margin-top:24px}
+#chapters{scroll-margin-top:24px}
+#notes{max-width:740px;line-height:1.65}
+#notes summary,.partInfo a{color:var(--teal);font-weight:750}
+#notes li+li{margin-top:8px}
+.stepDone{display:flex;gap:8px;align-items:center;margin:20px 0;cursor:pointer}
+.stepDone input{accent-color:var(--teal);width:18px;height:18px;margin:0}
+.partCard button{position:relative;background:#f6f6f8;border:0;border-radius:12px;height:auto;padding:6px;margin-bottom:14px}
+.partCard button img{margin:0;mix-blend-mode:multiply}
+.partCard button svg{position:absolute;right:6px;bottom:6px;color:var(--teal);width:18px}
+#partPreview{padding:0;width:min(620px,94vw);max-height:94dvh;border-radius:20px;color:var(--ink)}
+#partPreview .dismiss{color:white;font-size:23px}
+.partSurface{position:relative;height:clamp(200px,52dvh,490px);background:#f5f5f7}
+.partSurface canvas{touch-action:none}
+.partSurface img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.partSurface .controls{left:50%;right:auto;transform:translateX(-50%);bottom:10px}
+.partInfo{padding:22px}
+.partInfo small{color:var(--teal)}
+.partInfo h3{font-size:22px;margin:6px 0;letter-spacing:-.03em}
+.partInfo p{font-size:15px;margin:0 0 16px}
 .displayPhoto{width:100%;aspect-ratio:1.9;object-fit:cover;object-position:center 47%;display:block;border-radius:14px}
 .atDisplay{display:grid;grid-template-columns:42% 1fr;gap:5%;align-items:center;margin:24px 0}
 .textBtn{display:block;border:0;background:none;padding:0;color:var(--teal);height:auto;min-height:24px}

@@ -1,20 +1,24 @@
 import {enableStory} from './story.js'
 import {createViewer} from './viewer.js?v=5'
 import {setupTransport} from './transport.js?v=5'
-import {setupLibrary} from './library.js'
+import {setupLibrary} from './library.js?v=6'
 const $=s=>document.querySelector(s)
-const guide=await (await fetch('assets/guides/robot-assembly/guide.json?v=5')).json()
+const guide=await (await fetch('assets/guides/robot-assembly/guide.json?v=6')).json()
 const {steps,chapters,parts,cadBase,pcFit}=guide
 const select=$('#step'),video=$('video'),dialog=$('#clip'),split=$('#separation')
 const pad=n=>String(n).padStart(2,'0')
 const format=t=>t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replaceAll('\n','<br>')
-$('#pcFit').innerHTML=format(pcFit)
+$('#pcFit').innerHTML=format(guide.computerChoice+'\n'+pcFit)
+$('#notes ul').innerHTML=guide.notes.split('\n').map(note=>'<li>'+format(note.replace(/^- /,''))+'</li>').join('')
+const doneKey='assembly-guide:assets/guides/robot-assembly/:done'
+let completed=new Set()
+try{completed=new Set(JSON.parse(localStorage.getItem(doneKey)||'[]'))}catch{}
 let current=-1,viewer
 const startTransport=setupTransport(mode=>viewer.transport(mode))
 const library=setupLibrary(guide,central=>{
  viewer?.setCentral(central)
  if(current>=0)library.updateRoute(current)
-})
+},format)
 for(const [j,ch] of chapters.entries()){
  const group=document.createElement('optgroup')
  group.label=ch.title
@@ -30,7 +34,9 @@ function links(s){
  return '<details><summary>STEP files ('+files.size+')</summary>'+Array.from(files,f=>'<a target="_blank" rel="noopener" href="'+cadBase+encodeURIComponent(f)+'">'+f.slice(0,-5)+' ↗</a>').join('')+'</details>'
 }
 function route(){
+ $('#partPreview').close()
  $('#library').close()
+ if(dialog.open)dialog.close()
  if(split.open)split.close()
  if($('#largePhoto').open)$('#largePhoto').close()
  const hit=location.hash.match(/^#build\/(\d+)$/)
@@ -45,11 +51,18 @@ function route(){
   select.value=current
   $('progress').value=current+1
   $('#details').innerHTML=`<small>${s.phase} · ${current+1} / 95</small><h2>${s.title}</h2><p>${format(s.text)}</p>`+
-   [s.warning,s.tip].filter(Boolean).map(t=>'<aside>'+format(t)+'</aside>').join('')+
+   [s.warning,current===94&&guide.harness,s.tip].filter(Boolean).map(t=>'<aside>'+format(t)+'</aside>').join('')+
    library.stepGraphics(s,current)
   library.updateRoute(current)
-  $('#details').insertAdjacentHTML('beforeend','<a style="color:var(--a)" href="project-robot-assembly.html#step-'+(current+1)+'">Full step &amp; part details ↗</a>')
   $('#details').insertAdjacentHTML('beforeend',links(s))
+  $('#details').insertAdjacentHTML('beforeend','<label class="stepDone"><input type="checkbox"> Step complete</label>')
+  const check=$('.stepDone input')
+  check.checked=completed.has(s.id)
+  check.onchange=()=>{
+   if(check.checked)completed.add(s.id)
+   else completed.delete(s.id)
+   try{localStorage.setItem(doneKey,JSON.stringify([...completed]))}catch{}
+  }
   if(current===94)$('#details').insertAdjacentHTML('beforeend','<p><a href="#transport">See how to transport CogniCare →</a></p>')
   $('#details').scrollTop=0
   $('#prev').disabled=!current
@@ -57,7 +70,11 @@ function route(){
  }
  enableStory(!build)
  viewer?.show(current)
- if(['#assembly','#transport','#prepare'].includes(location.hash))$(location.hash).scrollIntoView()
+ const prep=location.hash.match(/^#prepare\/(kit|prints|laser|profiles|visor|wiring)$/)
+ if(prep){
+  $('#prepare').scrollIntoView()
+  library.open(prep[1])
+ }else if(['#assembly','#transport','#prepare','#chapters'].includes(location.hash))$(location.hash).scrollIntoView()
  else window.scrollTo(0,0)
 }
 window.onhashchange=route
@@ -109,7 +126,7 @@ function usePosters(err){
  $('#split').hidden=true
  if(split.open)split.close()
  console.error(err)
- $('#hint').innerHTML='<a href="project-robot-assembly.html#guide">3D unavailable · Open video guide ↗</a>'
+ $('#hint').innerHTML='<a href="#assembly">3D unavailable · Assembly guide →</a>'
  $('.controls').hidden=true
  $('#explode').hidden=$('#replay').hidden=true
  $('#stage').classList.add('fallback')

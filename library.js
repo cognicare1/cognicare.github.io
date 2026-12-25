@@ -1,3 +1,4 @@
+import {inspect} from './part-preview.js'
 const $=s=>document.querySelector(s)
 const base='assets/guides/robot-assembly/'
 const categories=[
@@ -17,12 +18,13 @@ const displayPhoto='<img class="displayPhoto" loading="lazy" src="assets/transpo
 const readPrinted=()=>{
  try{return new Set(JSON.parse(localStorage.getItem(printedKey)||'[]'))}catch{return new Set()}
 }
-export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMaterial},changeRoute){
+export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMaterial,computerChoice,pcFit,harness},changeRoute,format){
  const dialog=$('#library'),catalogue=$('#catalogue')
  const groups={Tools:kit.tools,Hardware:Object.values(hardware),Electronics:kit.electronics,Computer:kit.computer,Materials:kit.materials}
  const queue=new Map()
  for(const [index,s] of steps.entries())for(const item of s.prints||[]){
-  const q=queue.get(item.part)||{qty:0,step:index+1}
+  const q=queue.get(item.part)||{qty:0,step:index+1,uses:new Set()}
+  q.uses.add(index+1)
   if(!item.fit)q.qty+=item.qty||1
   if(item.infill)q.infill=item.infill
   if(item.note)q.note=item.note
@@ -33,13 +35,15 @@ export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMateri
  const partCard=(part,q,printed)=>{
   const p=parts[part],print=!!q
   const note=print?join([q.infill&&q.infill+' infill',q.note,part==='Right Umbilical Cord Hole'&&'Rear loop only']):part==='Top Plate Extra'?'Transport cover':''
-  return `<div class="partCard">${img(thumb(p))}<strong>${p.name}${q?.qty>1?' × '+q.qty:''}</strong>
+  const visual=print?`<button data-preview="${part}" aria-label="Preview ${p.name} in 3D">${img(thumb(p))}<svg><use href="#cube"/></svg></button>`:img(thumb(p))
+  return `<div class="partCard">${visual}<strong>${p.name}${q?.qty>1?' × '+q.qty:''}</strong>
    <span>${join([dims(p),note])}</span>
    <div>${file(p,print?'stl':'dxf')} ${file(p,'step')} ${print?`<a href="#build/${q.step}">Step ${q.step}</a>`:''}</div>
    ${print?`<label><input type="checkbox" data-printed="${part}" ${printed.has(part)?'checked':''}> Printed</label>`:''}</div>`
  }
  function materials(group){
-  return `<div class="kitGrid">`+groups[group].map(item=>`<div>${img(item.img)}<div><strong>${item.name}${item.qty>1?' × '+item.qty:''}</strong><span>${item.note||item.spec||''}</span></div></div>`).join('')+'</div>'
+  const intro=group==='Computer'?`<p>${format(computerChoice)}</p><p>${format(pcFit)}</p><p>${format(harness)}</p>`:''
+  return intro+`<div class="kitGrid">`+groups[group].map(item=>`<div>${img(item.img)}<div><strong>${item.name}${item.qty>1?' × '+item.qty:''}</strong><span>${item.note||item.spec||''}</span></div></div>`).join('')+'</div>'
  }
  function profiles(){
   const max=Math.max(...kit.cutlist.map(c=>c.length))
@@ -78,7 +82,7 @@ export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMateri
     </div>
     <div>
      <div class="segments" role="group" aria-label="3D guide cable route"><button data-central="false">Rear loop</button><button data-central="true">Central</button></div>
-     <div id="rearInfo"><h4>Out to the side panel</h4><p>For the Mini-ITX build, thread the bundle through the right rear port. Leave a loose loop down to the base I/O panel so the hip can rotate. Fit the left LED filler.</p></div>
+     <div id="rearInfo"><h4>Out to the side panel</h4><p>Thread the cables through the right rear port and down to the side I/O panel. Fit the left LED filler.</p><p>${format(harness)}</p></div>
      <div id="centralInfo" hidden><h4>Through the hip</h4><p>If a Mac mini or single-board computer leaves a clear path, run the bundle through the centre into the base. Fit both LED fillers in the rear section. Check for rubbing and twisting as the hip turns.</p></div>
      <div class="fileRow">Left filler ${file(parts['Left Hole Filler With LEDs'],'stl')} <span>Right filler ${file(right,'stl')}</span></div>
      <p class="subtle">Your choice changes the right insert in the 3D guide from step 85.</p>
@@ -102,7 +106,7 @@ export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMateri
    content='<div class="segments" role="group" aria-label="Equipment type">'+Object.keys(groups).map(name=>`<button data-group="${name}" aria-pressed="${name==='Tools'}">${name}</button>`).join('')+'</div><div id="equipment">'+materials('Tools')+'</div>'
   }else if(key==='prints'){
    const printed=readPrinted()
-   content=`<p>${printMaterial} · <b id="printedCount"></b> · <a href="project-robot-assembly.html#prints">Spin a part in 3D ↗</a></p>
+   content=`<p>${printMaterial} · <b id="printedCount"></b> · Select a part to rotate it in 3D.</p>
     <div class="partGrid">${Array.from(queue,([part,q])=>partCard(part,q,printed)).join('')}</div>`
   }else if(key==='laser'){
    content='<p>Cut the six base panels from 3 mm acrylic. Top Plate Extra covers the opening during transport.</p><div class="partGrid">'+Object.keys(parts).filter(k=>parts[k].kind==='cut').map(k=>partCard(k)).join('')+'</div>'
@@ -126,6 +130,13 @@ export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMateri
  })
  dialog.onclick=e=>{
   if(e.target===dialog||e.target.closest('.dismiss,a[href^="#"]'))dialog.close()
+  const key=e.target.closest('[data-preview]')?.dataset.preview
+  if(key){
+   const p=parts[key],q=queue.get(key)
+   const info=join([dims(p),printMaterial,'× '+(q.qty||1),q.infill&&q.infill+' infill',q.note])
+   const used=Array.from(q.uses,n=>`<a href="#build/${n}">Step ${n} →</a>`).join('')
+   inspect(p,base+'parts/'+p.slug,info,used+file(p,'stl')+file(p,'step')+file(p,'f3d'))
+  }
   const {group,central:value}=e.target.dataset
   if(group){
    for(const b of catalogue.querySelectorAll('[data-group]'))b.setAttribute('aria-pressed',String(b===e.target))
@@ -158,6 +169,7 @@ export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMateri
   html+=group('Laser cut',(s.cuts||[]).map(k=>`<button data-prep="laser">${row(thumb(parts[k]),k,dims(parts[k]))}</button>`))
   html+=group(s.prints?.every(p=>p.fit)?'Parts':'3D print',(s.prints||[]).map(p=>`<button data-prep="prints" data-part="${p.part}">${row(thumb(parts[p.part]),p.part,join([p.qty>1&&'× '+p.qty,p.infill&&p.infill+' infill',p.note]))}</button>`))
   html+=group('Tools',(s.tools||[]).map(k=>`<div>${row(tools[k]?.img,tools[k]?.name||k)}</div>`))
+  html+=group('Components',(s.components||[]).map(name=>`<div>${row([...kit.computer,...kit.electronics,...kit.materials].find(x=>x.name===name)?.img,name)}</div>`))
   html+=group('Hardware',(s.hardware||[]).map(h=>`<div>${row(hardware[h.id]?.img,hardware[h.id]?.name||h.id,h.spec)}</div>`))
   for(const photo of s.images||[])html+=`<a class="measurement" href="${base+photo.src}" target="_blank" rel="noopener">${img(photo.src)}${photo.caption} ↗</a>`
   return html
@@ -174,5 +186,8 @@ export function setupLibrary({kit,hardware,steps,tools,parts,cadBase,printMateri
    row.innerHTML=central?'<span>Right Hole Filler With LEDs<em>Central route · View files</em></span>':img(thumb(parts['Right Umbilical Cord Hole']))+'<span>Right Umbilical Cord Hole</span>'
   }
  }
- return {stepGraphics,updateRoute,get central(){return central}}
+ dialog.onclose=()=>{
+  if(!dialog.open&&location.hash.startsWith('#prepare/'))history.replaceState(null,'','#prepare')
+ }
+ return {open,stepGraphics,updateRoute,get central(){return central}}
 }

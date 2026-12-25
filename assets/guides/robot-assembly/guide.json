@@ -1,9 +1,11 @@
 {
  "version": 2,
  "title": "Build CogniCare",
- "pcFit": "The Mini-ITX base requires a **low-profile GPU with its short bracket** and a **PC power supply no larger than 125 × 150 × 86 mm** (depth × width × height).",
+ "computerChoice": "We built CogniCare with a **Mini-ITX desktop PC** because it takes up the most space of the configurations shown. You can also use a **Mac mini** or a **single-board computer (SBC)**. Adapt the mounts and cable routing to your computer.",
+ "pcFit": "For the desktop build, use a **low-profile GPU with its short bracket** and a **PC power supply no larger than 125 × 150 × 86 mm** (depth × width × height).",
+ "harness": "After assembling the desktop build, wrap the cables that run together with **cloth wire harness tape** to form one tidy bundle. Leave the connectors accessible and the loop loose enough for the hip to turn.",
  "subtitle": "The complete assembly guide, from bare aluminium to a working robot.",
- "intro": "CogniCare is a desktop-sized humanoid robot: a pan-and-tilt head with two display eyes, speakers and a visor, a 16-inch touchscreen, and a full **ITX PC** inside a rotating base.\n\nThis guide follows the assembly animation step by step. Scroll and the video plays each step; every printed part has a 3D preview you can spin.",
+ "intro": "CogniCare is a tabletop robot with a pan-and-tilt head, two eye displays behind a visor, speakers and a 16-inch touchscreen. The base houses the computer.",
  "notes": "- **Test every servo first** and give it its ID: **1** = hip, **4** = tilt, **5** = pan. Then put them in servo mode at position **500** so nothing moves unexpectedly.\n- Print every part in the **same brand** of PLA so the colour matches.\n- Drive screws at about **1 Nm** with the drill's clutch, then finish by hand so you don't crack printed parts.\n- Nearly every fastener is **M5**, going into drop-in T-nuts in the 2020 profiles. All outer panels (the base's acrylic boards and the nine body panels) fix with **M5 countersunk screws**.\n- Every printed part is **white Creality Hyper PLA**. Print every **gear** at **70 % infill**.\n- **Plan the cable route early.** The Mini-ITX build uses an external loop to the side I/O panel. A Mac mini or single-board computer may leave room for a central route instead. Route the head cables immediately after step 77, before closing the head.",
  "printMaterial": "White Creality Hyper PLA",
  "buildTime": "",
@@ -2117,7 +2119,7 @@
    "phase": "Computer Bay",
    "action": "print",
    "title": "Mount the PSU holder",
-   "text": "The base houses a full **ITX PC**. If you use a Jetson, a NUC or another computer you'll need your own mounts; the rest of the build stays the same.\n\nPrint the **Power Supply Holder That Connects with Aluminium Profile** and fix it in one corner with M5 × 10 mm socket screws and drop-in T-nuts. The PSU's power inlet must face a **340 mm** profile.",
+   "text": "The guide shows the Mini-ITX desktop because it takes up the most space. With a **Mac mini**, **single-board computer (SBC)** or NUC, use mounts for your device and skip any desktop components you don’t need.\n\nFor the desktop, print the **Power Supply Holder That Connects with Aluminium Profile** and fix it in one corner with M5 × 10 mm socket screws and drop-in T-nuts. The PSU's power inlet must face a **340 mm** profile.",
    "prints": [
     {
      "part": "Power Supply Holder That Connects with Aluminium Profile",
@@ -4618,6 +4620,7 @@
    "phase": "Body Shell",
    "action": "check",
    "title": "CogniCare is complete",
+   "tools": ["clothtape"],
    "text": "Check the rear loop or central bundle through the full range of hip, pan and tilt motion. Check the display HDMI and any camera and microphone leads for tension or pinching.",
    "tip": "Reconnect the computer and test the servos, eye displays, speakers, touchscreen and any fitted camera and microphone."
   }

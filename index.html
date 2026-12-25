@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161617'/%3E%3Cpath d='M23 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <meta name="description" content="Explore CogniCare in 3D. Build the tabletop robot in 95 steps and see how to separate, transport and reconnect its two modules.">
 <link rel="modulepreload" href="assets/three.js">
-<link rel="stylesheet" href="site.css?v=5">
+<link rel="stylesheet" href="site.css?v=6">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -54,11 +54,11 @@
 <div id="prepare" aria-labelledby="prepTitle">
 <h3 id="prepTitle">Before you build</h3><div id="prepCards"></div>
 </div>
-<div class="resources"><a href="project-robot-assembly.html#overview">Build notes</a>
-<a href="project-robot-assembly.html#prints">3D part previews</a>
+<details id="notes"><summary>Build notes</summary><ul></ul></details>
+<div class="resources"><a href="#prepare/prints">3D part previews</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Untitled.step">Full assembly STEP ↗</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/CogniCare%20Robot%20BOM.xlsx">Bill of materials ↗</a></div>
-<h3>Nine chapters</h3><div id="cards"></div>
+<h3 id="chapters">Nine chapters</h3><div id="cards"></div>
 </section>
 <section id="transport" aria-labelledby="moveTitle">
 <div class="wrap">
@@ -97,10 +97,16 @@
 <div class="row"><button id="replay">↻ Replay 3D</button><button id="watch">▷ Watch clip</button></div>
 </div></article></div></section>
 </main>
-<footer class="wrap"><a href="https://github.com/cognicare1/cognicare1.github.io">CogniCare · Tanvir Ahmed Prova ↗</a> <a href="project-robot-assembly.html">Original video guide ↗</a></footer>
+<footer class="wrap"><a href="https://github.com/cognicare1/cognicare1.github.io">CogniCare · Tanvir Ahmed Prova ↗</a> <a href="#overview">Back to top ↑</a></footer>
 <dialog id="library" aria-label="Build preparation">
 <div class="libraryBar"><div id="categories" role="group" aria-label="Preparation category"></div><button class="dismiss" aria-label="Close preparation">×</button></div>
 <div id="catalogue" tabindex="0"></div>
+</dialog>
+<dialog id="partPreview" aria-labelledby="partTitle">
+<button class="dismiss" aria-label="Close part preview">×</button>
+<div class="partSurface"><img alt=""><canvas aria-label="3D part" hidden></canvas>
+<div class="controls" hidden><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Reset view"><svg><use href="#rotate"/></svg></button></div></div>
+<div class="partInfo"><small role="status"></small><h3 id="partTitle"></h3><p></p><div class="fileRow"></div></div>
 </dialog>
 <dialog id="clip"><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
 <dialog id="largePhoto" aria-label="Transport photo"><button class="dismiss" aria-label="Close photo">×</button><img alt=""></dialog>
@@ -117,5 +123,5 @@
 <label><input type="checkbox" id="showScreen" checked> Touchscreen attached</label></div>
 <button id="replaySplit"><svg><use href="#rotate"/></svg>Replay</button></div>
 </dialog>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body></html>
