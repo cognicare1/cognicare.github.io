@@ -4,7 +4,7 @@ const photos=[
   'Plan the move with a second person. Have the transport stand ready before separating the modules. In the lab setup shown here, the touchscreen travels separately.',
   'Upper body on its stand beside the covered computer base and detached touchscreen'],
  ['cables','Disconnect the cables.',
-  'Shut down the computer and unplug mains power. The emergency stop only cuts servo power. Disconnect the cable loop at the side panel, leaving the wiring in the body. Unplug the touchscreen and slide it out of its mount.',
+  'Shut down and unplug mains power. The emergency stop only cuts servo power. Disconnect the rear loop or free the central cables before lifting. For separate screen transport, unplug the touchscreen and slide it out of its mount.',
   'Side view of the cable loop from the upper body to the computer base'],
  ['slots','Release the hip.',
   'Support the upper body while removing the bolts that hold the hip unit in the frame slots. Lift the upper body straight up. The photo shows the open base after separation.',
@@ -13,14 +13,29 @@ const photos=[
   'Lower the upper body onto the printed stand. The hip gear and servo project below the body and need room underneath. Check that the body sits level on the stand.',
   'The upper body standing upright on the printed transport stand, with the touchscreen removed'],
  ['cover','Cover the base.',
-  'Fit the cover over the open computer bay. Keep the fasteners together and protect the detached screen. Move the computer base and upper body separately.',
+  'Fit the extra top plate over the open computer bay with the four handle supports. Keep the fasteners together and protect the touchscreen. Move the computer base and upper body separately.',
   'A translucent cover over the computer bay between the white supports'],
  ['ready','Reconnect at the destination.',
-  'Remove the cover, align the hip with the frame slots and secure the bolts. Refit the screen and reconnect the cables. Leave slack in the rear loop so the hip can turn. Check the connections before restoring power.',
+  'Remove the cover and supports. Feed any central cables through before seating the hip. Align the slots, secure the bolts and refit any detached screen. Reconnect the cables, check hip clearance and then restore power.',
   'Reassembled CogniCare with the greeting on the front display and the empty stand beside it']
 ]
 
-export function setupTransport(){
+const views={
+ both:['Separating the modules','Disconnect the cables and remove the hip bolts. Lift the body onto the stand, then cover the base.'],
+ body:['Upper body on its stand','The stand keeps the hip drive clear of the table. Remove the screen to match the lab photos.'],
+ base:['Computer base','The extra top plate covers the opening between the four fixed supports. A handle support fits on each edge.']
+}
+export function setupTransport(showView){
+ function choose(mode){
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+  $('#timeline').hidden=$('#replaySplit').hidden=mode!=='both'
+  $('.splitCaption label').hidden=mode==='base'
+  $('#splitTitle').textContent=views[mode][0]
+  $('.splitCaption p').textContent=views[mode][1]
+  showView(mode)
+ }
+ for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>choose(b.dataset.mode)
+ $('#replaySplit').onclick=()=>choose('both')
  const photo=$('#photo'),steps=$('#photoSteps'),large=$('#largePhoto')
  let current=0,touch
  const slides=photos.map(([file,title,,alt],i)=>{
@@ -78,4 +93,5 @@ export function setupTransport(){
   dialog.querySelector('.dismiss').onclick=()=>dialog.close()
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
  }
+ return ()=>choose('both')
 }

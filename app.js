@@ -1,14 +1,20 @@
 import {enableStory} from './story.js'
-import {createViewer} from './viewer.js?v=4'
-import {setupTransport} from './transport.js'
+import {createViewer} from './viewer.js?v=5'
+import {setupTransport} from './transport.js?v=5'
+import {setupLibrary} from './library.js'
 const $=s=>document.querySelector(s)
-const {steps,chapters,tools,parts,cadBase,pcFit}=await (await fetch('assets/guides/robot-assembly/guide.json?v=4')).json()
+const guide=await (await fetch('assets/guides/robot-assembly/guide.json?v=5')).json()
+const {steps,chapters,parts,cadBase,pcFit}=guide
 const select=$('#step'),video=$('video'),dialog=$('#clip'),split=$('#separation')
-setupTransport()
 const pad=n=>String(n).padStart(2,'0')
 const format=t=>t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replaceAll('\n','<br>')
 $('#pcFit').innerHTML=format(pcFit)
 let current=-1,viewer
+const startTransport=setupTransport(mode=>viewer.transport(mode))
+const library=setupLibrary(guide,central=>{
+ viewer?.setCentral(central)
+ if(current>=0)library.updateRoute(current)
+})
 for(const [j,ch] of chapters.entries()){
  const group=document.createElement('optgroup')
  group.label=ch.title
@@ -18,12 +24,13 @@ for(const [j,ch] of chapters.entries()){
  steps.forEach((s,i)=>{if(s.chapter===ch.id)group.append(new Option(pad(i+1)+' · '+s.title,i))})
 }
 function links(s){
- const downloads=[...(s.downloads||[]),...(s.prints||[]).map(q=>parts[q.part])]
+ const downloads=[...(s.downloads||[]),...(s.prints||[]).map(q=>parts[q.part]),...(s.cuts||[]).map(k=>parts[k])]
  const files=new Set(downloads.map(p=>p?.files?.step).filter(Boolean))
  if(!files.size)return ''
  return '<details><summary>STEP files ('+files.size+')</summary>'+Array.from(files,f=>'<a target="_blank" rel="noopener" href="'+cadBase+encodeURIComponent(f)+'">'+f.slice(0,-5)+' ↗</a>').join('')+'</details>'
 }
 function route(){
+ $('#library').close()
  if(split.open)split.close()
  if($('#largePhoto').open)$('#largePhoto').close()
  const hit=location.hash.match(/^#build\/(\d+)$/)
@@ -39,7 +46,8 @@ function route(){
   $('progress').value=current+1
   $('#details').innerHTML=`<small>${s.phase} · ${current+1} / 95</small><h2>${s.title}</h2><p>${format(s.text)}</p>`+
    [s.warning,s.tip].filter(Boolean).map(t=>'<aside>'+format(t)+'</aside>').join('')+
-   (s.tools?.length?'<p><strong>Tools</strong> · '+s.tools.map(k=>tools[k]?.name||k).join(', ')+'</p>':'')
+   library.stepGraphics(s,current)
+  library.updateRoute(current)
   $('#details').insertAdjacentHTML('beforeend','<a style="color:var(--a)" href="project-robot-assembly.html#step-'+(current+1)+'">Full step &amp; part details ↗</a>')
   $('#details').insertAdjacentHTML('beforeend',links(s))
   if(current===94)$('#details').insertAdjacentHTML('beforeend','<p><a href="#transport">See how to transport CogniCare →</a></p>')
@@ -49,7 +57,7 @@ function route(){
  }
  enableStory(!build)
  viewer?.show(current)
- if(location.hash==='#assembly'||location.hash==='#transport')$(location.hash).scrollIntoView()
+ if(['#assembly','#transport','#prepare'].includes(location.hash))$(location.hash).scrollIntoView()
  else window.scrollTo(0,0)
 }
 window.onhashchange=route
@@ -65,9 +73,8 @@ $('#split').onclick=()=>{
  enableStory(false)
  $('#splitMount').append($('#stage'))
  split.showModal()
- viewer.show(-2)
+ startTransport()
 }
-$('#replaySplit').onclick=()=>viewer.show(-2)
 split.onclose=()=>{
  if($('#stage').parentElement!==$('#splitMount'))return
  $('#home').append($('#stage'))
@@ -92,7 +99,7 @@ video.ontimeupdate=()=>{if(video.currentTime>=steps[current]?.end)video.pause()}
 $('#close').onclick=()=>dialog.close()
 dialog.onclose=()=>video.pause()
 window.onkeydown=e=>{
- if(current<0||dialog.open||e.target===select)return
+ if(current<0||document.querySelector('dialog[open]')||e.target===select)return
  if(e.key==='ArrowRight')$('#next').click()
  if(e.key==='ArrowLeft')$('#prev').click()
 }
@@ -110,6 +117,7 @@ function usePosters(err){
 }
 try{
  viewer=await createViewer(usePosters)
+ viewer.setCentral(library.central)
  viewer.show(current)
  $('#split').hidden=!viewer.canSplit
 }catch(err){usePosters(err)}

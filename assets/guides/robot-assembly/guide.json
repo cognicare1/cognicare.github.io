@@ -4,7 +4,7 @@
  "pcFit": "The Mini-ITX base requires a **low-profile GPU with its short bracket** and a **PC power supply no larger than 125 × 150 × 86 mm** (depth × width × height).",
  "subtitle": "The complete assembly guide, from bare aluminium to a working robot.",
  "intro": "CogniCare is a desktop-sized humanoid robot: a pan-and-tilt head with two display eyes, speakers and a visor, a 16-inch touchscreen, and a full **ITX PC** inside a rotating base.\n\nThis guide follows the assembly animation step by step. Scroll and the video plays each step; every printed part has a 3D preview you can spin.",
- "notes": "- **Test every servo first** and give it its ID: **1** = hip, **4** = tilt, **5** = pan. Then put them in servo mode at position **500** so nothing moves unexpectedly.\n- Print every part in the **same brand** of PLA so the colour matches.\n- Drive screws at about **1 Nm** with the drill's clutch, then finish by hand so you don't crack printed parts.\n- Nearly every fastener is **M5**, going into drop-in T-nuts in the 2020 profiles. All outer panels (the base's acrylic boards and the nine body panels) fix with **M5 countersunk screws**.\n- Every printed part is **white Creality Hyper PLA**. Print every **gear** at **70 % infill**.\n- **Plan your cables early.** Everything from the upper body leaves through the umbilical cord port on the back and plugs into the I/O panel on the base. Leave slack so the hip can rotate without yanking cables.",
+ "notes": "- **Test every servo first** and give it its ID: **1** = hip, **4** = tilt, **5** = pan. Then put them in servo mode at position **500** so nothing moves unexpectedly.\n- Print every part in the **same brand** of PLA so the colour matches.\n- Drive screws at about **1 Nm** with the drill's clutch, then finish by hand so you don't crack printed parts.\n- Nearly every fastener is **M5**, going into drop-in T-nuts in the 2020 profiles. All outer panels (the base's acrylic boards and the nine body panels) fix with **M5 countersunk screws**.\n- Every printed part is **white Creality Hyper PLA**. Print every **gear** at **70 % infill**.\n- **Plan the cable route early.** The Mini-ITX build uses an external loop to the side I/O panel. A Mac mini or single-board computer may leave room for a central route instead. Route the head cables immediately after step 77, before closing the head.",
  "printMaterial": "White Creality Hyper PLA",
  "buildTime": "",
  "difficulty": "Advanced",
@@ -3383,7 +3383,7 @@
     "multimeter",
     "tape2"
    ],
-   "warning": "**Plan the cable route before you wire anything in the body.** Every cable from the upper body (servo bus, 12 V supply, eye displays, speakers, camera, microphone) runs down the back core profiles, out through the **Right Umbilical Cord Hole** in the **Rear Section with Umbilical Cord Hole** and into the **I/O panel** on the side of the base. Keep that path clear, and leave a generous slack loop between body and base so nothing gets yanked when the hip rotates."
+   "warning": "**Choose a route now.** Keep the back core profiles clear for the servo, power, display, speaker, camera and microphone leads. The Mini-ITX build uses a rear loop to the side I/O panel. With a Mac mini or single-board computer (SBC), check whether the centre is clear all the way into the base."
   },
   {
    "id": "s18cgjek",
@@ -3501,7 +3501,8 @@
    "warning": "The SMPS assembly has to be removed first: the display mount can't slot in past it. Refit the SMPS once the mount is fixed.",
    "tools": [
     "hexkeys"
-   ]
+   ],
+   "tip": "Keep the channel beside the display connector clear for the main touchscreen’s HDMI cable. The two eye displays use separate leads through the neck."
   },
   {
    "id": "ss1n02d1",
@@ -3511,7 +3512,7 @@
    "phase": "Core & Torso",
    "action": "print",
    "title": "Add a wire guide",
-   "text": "Print the small **Wire Guide - Small Version** and fit it at any convenient spot on the two back profiles. Zip-tie cables through its holes.",
+   "text": "Fit the **Wire Guide - Small Version** to the two back profiles. Leave the ties loose until you have routed the head cables after step 77.",
    "prints": [
     {
      "part": "Wire Guide - Small Version",
@@ -3933,7 +3934,7 @@
    "phase": "Head",
    "action": "print",
    "title": "Make the visor",
-   "text": "The visor is a curved sheet of 2–2.5 mm clear acrylic.\n\n1. Print the **Eye Glass or Visor** part (it is the mould).\n2. Heat the acrylic with a heat gun and press it over the mould (a thin cloth in between avoids marks).\n3. Trim it to shape and glue it to the printed **Visor Holder**.",
+   "text": "The visor is a curved sheet of 2–2.5 mm clear acrylic.\n\n1. Print the **Eye Glass or Visor** part (it is the mould).\n2. Cut a blank slightly larger than the mould. Heat the acrylic with a heat gun and press it over the mould (a thin cloth in between avoids marks).\n3. Trim it to shape and glue it to the printed **Visor Holder**.",
    "prints": [
     {
      "part": "Eye Glass or Visor",
@@ -4089,7 +4090,9 @@
    ],
    "tools": [
     "hexkeys"
-   ]
+   ],
+   "warning": "**Route the cables now, before closing the head.** Feed the eye displays’ HDMI and USB leads, speaker wires, servo leads and any head camera cable through the opening behind the neck. Run them down the rear profiles through the wire guide from step 56.",
+   "tip": "Leave slack for pan and tilt. Keep the bundle clear of gears and screw holes. Check that the head can move both ways without pulling a connector."
   },
   {
    "id": "sl2upe62",
@@ -4099,7 +4102,7 @@
    "phase": "Head",
    "action": "print",
    "title": "Build the head back",
-   "text": "Print the **Head Back** and the **Head Top Camera Holder** and join them with M5 countersunk screws and hex nuts. The cover closes the hole on top. Swap it out if you add a head camera later.",
+   "text": "Join the **Head Back** and **Head Top Camera Holder** with M5 countersunk screws and hex nuts. For a head-mounted camera, use the top mount and route its lead behind the neck. For a chest camera, keep the top cover in place and use the connector in step 93.",
    "prints": [
     {
      "part": "Head Back",
@@ -4121,7 +4124,8 @@
    "tools": [
     "printer",
     "hexkeys"
-   ]
+   ],
+   "warning": "Confirm the leads from step 77 are through the neck opening before fitting the back."
   },
   {
    "id": "s0q84dw9",
@@ -4131,7 +4135,7 @@
    "phase": "Head",
    "action": "install",
    "title": "Close the head",
-   "text": "Fix the **Head Back** to the **Head Back Connector** and the **Head Front with Ribs** with 16 mm M5 countersunk screws.",
+   "text": "Check that no cable crosses the seam. Fix the **Head Back** to the **Head Back Connector** and the **Head Front with Ribs** with 16 mm M5 countersunk screws.",
    "hardware": [
     {
      "id": "m5-csk",
@@ -4149,15 +4153,15 @@
    "chapter": "head",
    "phase": "Head",
    "action": "wire",
-   "title": "Route the head cables",
-   "text": "Run all the head cables down into the body through the opening behind the neck. Tilt the head through its full range to check nothing snags, then zip-tie them.",
+   "title": "Check the head cables",
+   "text": "Check pan and tilt again with the head closed. Once the leads move freely, secure the bundle to the wire guide on the rear profiles. Leave the moving section loose.",
    "tools": [
     "cutters",
     "multimeter",
     "zipties",
     "clothtape"
    ],
-   "tip": "Carry on down the same path: behind the neck, along the back core profiles, to the umbilical cord port. Leave slack at the neck **and** above the hip."
+   "tip": "Keep enough length above the hip for rotation. Steps 84–86 show the external loop and the alternative central route."
   },
   {
    "id": "sef0qid9",
@@ -4278,8 +4282,8 @@
    "chapter": "shell",
    "phase": "Body Shell",
    "action": "print",
-   "title": "Fit the Left Hole Filler With LEDs",
-   "text": "Print the **Left Hole Filler With LEDs** and fix it into the left opening of the **Rear Section with Umbilical Cord Hole** with M5 countersunk screws and hex nuts.",
+   "title": "Fit the left rear insert",
+   "text": "Fit the **Left Hole Filler With LEDs** in the left opening of the **Rear Section with Umbilical Cord Hole**. Use M5 countersunk screws and hex nuts.",
    "prints": [
     {
      "part": "Left Hole Filler With LEDs",
@@ -4300,6 +4304,17 @@
    ],
    "components": [
     "LEDs for the filler (your choice)"
+   ],
+   "tip": "The build shown uses the right opening for the cable loop. For a central route, close both openings with the matching LED fillers. If you need a left exit instead, use the **Left Umbilical Cord Hole** here and the right filler in step 85.",
+   "downloads": [
+    {
+     "name": "Left Umbilical Cord Hole",
+     "files": {
+      "step": "Left Umbilical Cord Hole.step",
+      "stl": "Left Umbilical Cord Hole.stl",
+      "f3d": "Left Umbilical Cord Hole.f3d"
+     }
+    }
    ]
   },
   {
@@ -4309,8 +4324,8 @@
    "chapter": "shell",
    "phase": "Body Shell",
    "action": "print",
-   "title": "Fit the Right Umbilical Cord Hole",
-   "text": "Fit the **Right Umbilical Cord Hole** into the right opening the same way. Every cable from the upper body leaves through here to the base.",
+   "title": "Fit the right rear insert",
+   "text": "**Rear loop** · Thread the bundle through the **Right Umbilical Cord Hole**. Secure the insert with M5 countersunk screws and hex nuts. Leave a loose loop down to the I/O panel on the side of the base.",
    "prints": [
     {
      "part": "Right Umbilical Cord Hole",
@@ -4331,7 +4346,17 @@
     "clothtape",
     "zipties"
    ],
-   "tip": "Pass every upper-body cable through this port before you fit it, then run them into the base's I/O panel. Leave a slack loop here so the hip can turn without pulling on anything."
+   "tip": "**Central route** · If a Mac mini or SBC leaves the centre clear, run the bundle down through the middle into the base. Fit the **Right Hole Filler With LEDs** instead of the cable port. Secure the insert with M5 countersunk screws and hex nuts.",
+   "downloads": [
+    {
+     "name": "Right Hole Filler With LEDs",
+     "files": {
+      "step": "Right Hole Filler With LEDs.step",
+      "stl": "Right Hole Filler With LEDs.stl",
+      "f3d": "Right Hole Filler With LEDs.f3d"
+     }
+    }
+   ]
   },
   {
    "id": "slo57p1p",
@@ -4341,7 +4366,7 @@
    "phase": "Body Shell",
    "action": "assemble",
    "title": "Attach the Rear Section with Umbilical Cord Hole",
-   "text": "Fix the assembled **Rear Section with Umbilical Cord Hole** to the robot with M5 countersunk screws.",
+   "text": "Check the cable path before fastening the **Rear Section with Umbilical Cord Hole** with M5 countersunk screws. Keep the wires clear of the panel edges and the hip drive.",
    "prints": [
     {
      "part": "Rear Section with Umbilical Cord Hole",
@@ -4357,7 +4382,8 @@
    ],
    "tools": [
     "hexkeys"
-   ]
+   ],
+   "tip": "Check the hip through its full travel. The external loop must stay loose. For a central route, check that the bundle neither twists tight nor rubs against the rotating parts."
   },
   {
    "id": "s4x8gxgt",
@@ -4522,12 +4548,13 @@
    "chapter": "shell",
    "phase": "Body Shell",
    "action": "print",
-   "title": "Mount the chest camera",
-   "text": "Fit the **Astra Camera Holder**, designed for an Astra depth camera.",
+   "title": "Choose the camera position",
+   "text": "The projection above the touchscreen is the **chest camera connector**. For a chest-mounted Astra depth camera, fit the **Astra Camera Holder** here and route the cable back to the computer.",
    "prints": [
     {
      "part": "Astra Camera Holder",
-     "qty": 1
+     "qty": 1,
+     "note": "optional"
     }
    ],
    "tools": [
@@ -4535,6 +4562,17 @@
    ],
    "components": [
     "Astra depth camera"
+   ],
+   "tip": "Using a head-mounted camera instead? Use the **Head Top Camera Holder** from step 78 and skip the chest camera.",
+   "downloads": [
+    {
+     "name": "Head Top Camera Holder",
+     "files": {
+      "step": "Head Top Camera Holder.step",
+      "stl": "Head Top Camera Holder.stl",
+      "f3d": "Head Top Camera Holder.f3d"
+     }
+    }
    ]
   },
   {
@@ -4544,8 +4582,8 @@
    "chapter": "shell",
    "phase": "Body Shell",
    "action": "install",
-   "title": "Mount the display",
-   "text": "Slide the TD1655's aluminium back plate into the display mount.\n\nOptional: print the **Monitor Magnetic Mount For Microphone And Additional Small Camera**, press in 8 × 7 mm neodymium magnets with a drop of glue, and clip a Boya BY-M1 microphone into it on top of the screen.",
+   "title": "Fit the display and microphone",
+   "text": "Slide the TD1655’s aluminium back plate into the display mount. Run the **main display HDMI** cable in its own channel alongside the display connector. Leave enough slack to remove the screen.",
    "prints": [
     {
      "part": "Monitor Magnetic Mount For Microphone And Additional Small Camera",
@@ -4559,6 +4597,17 @@
    ],
    "tools": [
     "superglue"
+   ],
+   "tip": "**Optional microphone** · Press 8 × 7 mm neodymium magnets into the printed holder with a drop of glue. Clip the Boya BY-M1 into the holder and attach it magnetically to the top edge of the touchscreen. Route its lead clear of the mount.",
+   "downloads": [
+    {
+     "name": "Monitor Magnetic Mount",
+     "files": {
+      "step": "Monitor Magnetic Mount.step",
+      "stl": "Monitor Magnetic Mount.stl",
+      "f3d": "Monitor Magnetic Mount.f3d"
+     }
+    }
    ]
   },
   {
@@ -4569,7 +4618,8 @@
    "phase": "Body Shell",
    "action": "check",
    "title": "CogniCare is complete",
-   "text": "Connect everything and test it: the servos, the eye animation and the camera. Then enjoy your robot."
+   "text": "Check the rear loop or central bundle through the full range of hip, pan and tilt motion. Check the display HDMI and any camera and microphone leads for tension or pinching.",
+   "tip": "Reconnect the computer and test the servos, eye displays, speakers, touchscreen and any fitted camera and microphone."
   }
  ],
  "updatedAt": 1792839477426

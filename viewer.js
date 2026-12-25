@@ -100,7 +100,8 @@ async function geometry(url){
    geo.setAttribute('position',new T.BufferAttribute(xyz,3))
    geo.setIndex(new T.BufferAttribute(idx,1));geo.computeVertexNormals();geo.computeBoundingBox()
    const box=geo.boundingBox,center=box.getCenter(new V())
-   const path=j===138?{s,moves:[]}:routeFor(s,j,Math.sign(center.x),c)
+   // The right LED filler uses the same seat as the external cable port.
+   const path=s===96?{s,moves:[]}:routeFor(s,j===144?134:j,Math.sign(center.x),c)
    // The free exploded view spreads components radially for inspection.
    const dir=new V(center.x,center.y<17?-4:5,center.z)
    if(j===135)dir.set(0,1,6)
@@ -224,9 +225,11 @@ function softwareRenderer(parts,onFailure){
 }
 export async function createViewer(onFailure){
  const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
- const [overview,stand]=await Promise.all([geometry('assets/scroll.bin?v=2'),
-  geometry('assets/transport/stand.bin').catch(()=>[])])
- overview.push(...stand)
+ const [overview,stand,fixtures]=await Promise.all([geometry('assets/scroll.bin?v=2'),
+  geometry('assets/transport/stand.bin').catch(()=>[]),
+  geometry('assets/transport/fixtures.bin').catch(()=>[])])
+ const extras=[...stand,...fixtures]
+ overview.push(...extras)
  const r=context?new T.WebGLRenderer({canvas,context,alpha:true,antialias:true}):softwareRenderer(overview,onFailure)
  canvas.dataset.renderer=context?'webgl':'software'
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-50,50,50,-50,.1,700)
@@ -241,6 +244,9 @@ export async function createViewer(onFailure){
  const power=scene.userData.power=materials[7].uniforms.power.value
  let ready=false,boot=0,hold
  const timeline=$('#timeline')
+ let mode='both',central=false
+ const insertVisible=j=>j===134?!central:j!==144||central
+ $('#showScreen').onchange=request
  let onScreen=true
  new IntersectionObserver(([entry])=>{
   onScreen=entry.isIntersecting
@@ -300,10 +306,13 @@ export async function createViewer(onFailure){
   const box=new T.Box3(),all=!parts.some(p=>movesAt(p,i))
   const looseHead=i>=68&&i<=75
   const loosePanel=i===31||i===32
+  const looseRear=i===83||i===84
   $('#replay').textContent=all?'↻ Reset view':'↻ Replay 3D'
   for(const p of parts){
    const moving=movesAt(p,i)
-   p.mesh.visible=p.s<=i&&(!looseHead||p.j===65)&&(!loosePanel||[97,101,102,103].includes(p.j))
+   p.mesh.visible=p.s<=i&&insertVisible(p.j)&&(!looseHead||p.j===65)
+    &&(!loosePanel||[97,101,102,103].includes(p.j))
+    &&(!looseRear||[128,133,134,144].includes(p.j))
    if(p.mesh.visible&&(all||moving)){
     const shift=place(p,i+1,new V())
     box.union(p.box.clone().translate(shift))
@@ -322,8 +331,11 @@ export async function createViewer(onFailure){
    yaw=i===68?.58:2.7
    pitch=.29
   }
-  if(i===76){focus.set(0,73,faceOffset*.5);yaw=2.6;stepSize=79}
+  if(i===76){focus.set(0,69,0);yaw=2.6;stepSize=55}
   if(i===78){focus.set(0,76,-13);yaw=2.15;stepSize=69}
+  if(i===79){focus.set(0,60,0);yaw=2.7;stepSize=69}
+  if(looseRear){focus.set(0,31,-32);yaw=i===83?2.06:-2.06;pitch=.22;stepSize=43}
+  if(i===85){focus.set(0,30,-13);yaw=-2.3;stepSize=76}
   if(i===54){focus.set(0,49,5);stepSize=75}
   if(i>=80&&i<=82){focus.set(0,33,12);yaw=1;stepSize=72}
   if(i===48||i===23){focus.y+=8;stepSize=60}
@@ -364,7 +376,7 @@ export async function createViewer(onFailure){
   camera(a,b,T.MathUtils.lerp(initial,size,slide)+24*Math.sin(slide*Math.PI),
    full||mobile?0:size*w/h*.217*slide,full||!mobile?0:size*(.1+.045*smooth(x-6.65))*slide)
   for(const p of parts){
-   if(p.j===138){p.mesh.visible=false;continue}
+   if(p.s===96||!insertVisible(p.j)){p.mesh.visible=false;continue}
    const reveal=x<1&&p.s>8
    const inside=(time>43&&[78,79].includes(p.j))||
     (time>79&&[64,66].includes(p.j))||
@@ -385,34 +397,45 @@ export async function createViewer(onFailure){
  function drawStep(t,still){
   for(const m of materials)m.uniforms.portrait.value=0
   target.copy(focus)
-  const size=stepSize*Math.max(1,.92*h/w)/zoom
-  camera(yaw,pitch,size,0,step===94&&h<500?-size*.08:0)
   const duration=step===32||step===33?2200:1350
   const phase=motion.matches||still?1:clamp((t-started)/duration)
+  // Follow the open head until it seats, leaving the neck opening in view.
+  if(step===76)target.z=faceOffset*remaining(phase,0,1)
+  const size=stepSize*Math.max(1,.92*h/w)/zoom
+  camera(yaw,pitch,size,0,step===94&&h<500?-size*.08:0)
   for(const p of parts)if(p.mesh.visible)place(p,step+phase,p.mesh.position,p.mesh.rotation)
   return phase<1
  }
  function drawTransport(t){
   // Keep both supports on the same table. First clear the opening, then
   // translate the entire upper module, then lower it onto the printed stand.
-  const phase=seek??(motion.matches?1:clamp((t-started)/4600))
+  const solo=mode!=='both',base=mode==='base'
+  const phase=solo?1:seek??(motion.matches?1:clamp((t-started)/5600))
   timeline.value=Math.round(phase*1000)
   timeline.style.setProperty('--played',phase*100+'%')
   timeline.setAttribute('aria-valuetext',Math.round(phase*100)+'%')
-  const lift=smooth((phase-.08)/.23)
-  const across=smooth((phase-.31)/.34)
-  const lower=smooth((phase-.65)/.32)
-  const standY=5.886-.2, seatY=standY-16.29
+  const lift=smooth((phase-.04)/.21)
+  const across=smooth((phase-.25)/.31)
+  const lower=smooth((phase-.56)/.22)
+  // Bring the cover into frame only after the upper body clears the bay.
+  const cover=smooth((phase-.72)/.26)
+  const standY=5.886-.2,seatY=standY-16.3033
+  const dx=solo?0:23
+  const screen=$('#showScreen').checked
   for(const m of materials)m.uniforms.portrait.value=0
-  target.set(0,40-9*lower,0)
-  camera(.4+yaw,.32+pitch,Math.max(135-18*lower,121*h/w)/zoom)
+  target.set(0,base?8:solo?37:40-9*lower,0)
+  const span=base?Math.max(68,62*h/w):solo?Math.max(104,59*h/w):Math.max(135-18*lower,118*h/w)
+  camera((base?-.78:.4)+yaw,(base?.69:.32)+pitch,span/zoom)
   for(const p of parts){
-   p.mesh.visible=p.j!==135
+   const lid=p.j>=139&&p.j<=143
+   const onBase=p.s<43||lid
+   p.mesh.visible=(!solo||base===onBase)&&insertVisible(p.j)&&(screen||p.j!==135)&&(!lid||phase>.72)
+   if(!p.mesh.visible)continue
    p.mesh.rotation.y=0
    p.mesh.material=materials[p.c]
-   if(p.j===138)p.mesh.position.set(-23,standY,0)
-   else if(p.s<43)p.mesh.position.set(23,0,0)
-   else p.mesh.position.set(23-46*across,14*lift+(seatY-14)*lower,0)
+   if(p.j===138)p.mesh.position.set(-dx,standY,-.0023)
+   else if(onBase)p.mesh.position.set(dx,lid?(1-cover)*92:0,0)
+   else p.mesh.position.set(dx*(1-2*across),14*lift+(seatY-14)*lower,0)
   }
   return seek===null&&phase<1
  }
@@ -465,7 +488,7 @@ export async function createViewer(onFailure){
   if(i<0||loading)return
   loading=true
   geometry('assets/robot.bin').then(list=>{
-   detail=list.map((p,k)=>p.shell?overview[k]:p)
+   detail=list.map((p,k)=>p.shell?overview[k]:p).concat(extras)
    if(!context){r.addDetail(detail);return}
    if(step>=0){
     const state=[yaw,pitch,zoom,started]
@@ -473,5 +496,11 @@ export async function createViewer(onFailure){
    }
   }).catch(()=>{loading=false;$('#hint').textContent='Lightweight model'})
  }
- return {show,canSplit:stand.length>0}
+ return {show,canSplit:stand.length>0&&fixtures.length>0,
+  transport(view){mode=view;show(-2)},
+  setCentral(value){
+   central=value&&fixtures.length>0
+   if(step>=84)show(step)
+   else request()
+  }}
 }

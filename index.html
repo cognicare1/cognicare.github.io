@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161617'/%3E%3Cpath d='M23 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <meta name="description" content="Explore CogniCare in 3D. Build the tabletop robot in 95 steps and see how to separate, transport and reconnect its two modules.">
 <link rel="modulepreload" href="assets/three.js">
-<link rel="stylesheet" href="site.css?v=4">
+<link rel="stylesheet" href="site.css?v=5">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -19,7 +19,7 @@
 </svg>
 <header><div class="wrap">
 <a class="brand" href="#overview">CogniCare</a>
-<nav><a href="#overview">Overview</a><a href="#transport">Transport</a><a href="project-robot-assembly.html#prints">Parts library</a><a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation">CAD files ↗</a></nav>
+<nav><a href="#overview">Overview</a><a href="#transport">Transport</a><a href="#prepare">Parts library</a><a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation">CAD files ↗</a></nav>
 <a class="btn" href="#assembly">Assembly guide <svg><use href="#arrow"/></svg></a>
 </div></header>
 <main>
@@ -51,11 +51,14 @@
 <div class="row between"><h2>Assembly guide</h2><a class="btn primary" href="#build/1">Start building <svg><use href="#arrow"/></svg></a></div>
 <p>Follow 95 steps in nine chapters. Rotate each assembly, replay a step or watch the original build video.</p>
 <p id="pcFit"></p>
-<div class="resources"><a href="project-robot-assembly.html#overview">Tools &amp; preparation</a>
-<a href="project-robot-assembly.html#prints">80 printable parts</a>
+<div id="prepare" aria-labelledby="prepTitle">
+<h3 id="prepTitle">Before you build</h3><div id="prepCards"></div>
+</div>
+<div class="resources"><a href="project-robot-assembly.html#overview">Build notes</a>
+<a href="project-robot-assembly.html#prints">3D part previews</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Untitled.step">Full assembly STEP ↗</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/CogniCare%20Robot%20BOM.xlsx">Bill of materials ↗</a></div>
-<div id="cards"></div>
+<h3>Nine chapters</h3><div id="cards"></div>
 </section>
 <section id="transport" aria-labelledby="moveTitle">
 <div class="wrap">
@@ -74,6 +77,10 @@
 <button id="nextPhoto" aria-label="Next photo"><svg><use href="#arrow"/></svg></button></div>
 </div></div>
 <div class="resources">
+<a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Untitled%20Transportation%20Mode%20-%20Base.f3z">Base · Fusion ↗</a>
+<a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Untitled%20Transportation%20Mode%20-%20Body.f3z">Body · Fusion ↗</a>
+<a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Top%20Plate%20Extra.dxf">Cover DXF ↗</a>
+<a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Top%20Plate%20Filler%20Handle%20Support.stl">Handle support STL ↗</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Robot%20Temporary%20Base%20During%20Transportation.step">Transport stand STEP ↗</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Robot%20Temporary%20Base%20During%20Transportation.stl">Transport stand STL ↗</a>
 <a href="#build/48">Hip assembly →</a><a href="#build/94">Touchscreen mount →</a>
@@ -81,7 +88,7 @@
 </div>
 </section>
 <section id="build" class="wrap" hidden>
-<div class="row between"><a href="#assembly">← All chapters</a><a href="project-robot-assembly.html#kit">Kit &amp; tools ↗</a></div>
+<div class="row between"><a href="#assembly">← All chapters</a><button class="textBtn" data-prep="kit">Kit &amp; tools +</button></div>
 <div class="workspace"><div id="mount"></div><article>
 <select id="step" aria-label="Choose a step"></select><progress max="95"></progress>
 <div id="details" tabindex="0" role="region" aria-label="Step instructions" aria-live="polite"></div>
@@ -90,16 +97,25 @@
 <div class="row"><button id="replay">↻ Replay 3D</button><button id="watch">▷ Watch clip</button></div>
 </div></article></div></section>
 </main>
-<footer class="wrap"><a href="https://github.com/cognicare1/cognicare.github.io">CogniCare · Tanvir Ahmed Prova ↗</a> <a href="project-robot-assembly.html">Original video guide ↗</a></footer>
+<footer class="wrap"><a href="https://github.com/cognicare1/cognicare1.github.io">CogniCare · Tanvir Ahmed Prova ↗</a> <a href="project-robot-assembly.html">Original video guide ↗</a></footer>
+<dialog id="library" aria-label="Build preparation">
+<div class="libraryBar"><div id="categories" role="group" aria-label="Preparation category"></div><button class="dismiss" aria-label="Close preparation">×</button></div>
+<div id="catalogue" tabindex="0"></div>
+</dialog>
 <dialog id="clip"><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
 <dialog id="largePhoto" aria-label="Transport photo"><button class="dismiss" aria-label="Close photo">×</button><img alt=""></dialog>
 <dialog id="separation" aria-labelledby="splitTitle">
 <button class="dismiss" aria-label="Close 3D view">×</button>
+<div id="modes" role="group" aria-label="Transport view">
+<button data-mode="both" aria-pressed="true">Sequence</button>
+<button data-mode="body" aria-pressed="false">Body</button>
+<button data-mode="base" aria-pressed="false">Base</button>
+</div>
 <div id="splitMount"></div>
 <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Transport animation position">
-<div class="splitCaption"><div><h3 id="splitTitle">Separating the modules</h3>
-<p>After disconnecting the cables and removing the screen and hip bolts, lift the body straight up, then lower it onto the stand.</p></div>
+<div class="splitCaption"><div aria-live="polite"><h3 id="splitTitle"></h3><p></p>
+<label><input type="checkbox" id="showScreen" checked> Touchscreen attached</label></div>
 <button id="replaySplit"><svg><use href="#rotate"/></svg>Replay</button></div>
 </dialog>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body></html>
