@@ -1,12 +1,13 @@
 import {enableStory} from './story.js'
-import {createViewer} from './viewer.js?v=3'
+import {createViewer} from './viewer.js?v=4'
 import {setupTransport} from './transport.js'
 const $=s=>document.querySelector(s)
-const {steps,chapters,tools,parts,cadBase}=await (await fetch('assets/guides/robot-assembly/guide.json')).json()
+const {steps,chapters,tools,parts,cadBase,pcFit}=await (await fetch('assets/guides/robot-assembly/guide.json?v=4')).json()
 const select=$('#step'),video=$('video'),dialog=$('#clip'),split=$('#separation')
 setupTransport()
 const pad=n=>String(n).padStart(2,'0')
 const format=t=>t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replaceAll('\n','<br>')
+$('#pcFit').innerHTML=format(pcFit)
 let current=-1,viewer
 for(const [j,ch] of chapters.entries()){
  const group=document.createElement('optgroup')
@@ -42,6 +43,7 @@ function route(){
   $('#details').insertAdjacentHTML('beforeend','<a style="color:var(--a)" href="project-robot-assembly.html#step-'+(current+1)+'">Full step &amp; part details ↗</a>')
   $('#details').insertAdjacentHTML('beforeend',links(s))
   if(current===94)$('#details').insertAdjacentHTML('beforeend','<p><a href="#transport">See how to transport CogniCare →</a></p>')
+  $('#details').scrollTop=0
   $('#prev').disabled=!current
   $('#next').textContent=current===94?'Finish ✓':'Next step →'
  }

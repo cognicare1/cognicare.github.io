@@ -21,6 +21,7 @@ export function routeFor(s,j,side,c){
  // step rather than the bench assembly shown in the source instructions.
  if(j===96)s=27
  if(j===97)s=31
+ if(j===103)s=32 // Printed backplate belongs to the I/O panel, not the GPU.
  if(j===47)s=53
  if(j===50)s=58
  if(j===54)s=60
@@ -33,7 +34,7 @@ export function routeFor(s,j,side,c){
  if(j===81&&s===20&&c===1)s=19
  if(j===81&&s===21)s=20
 
- if(j===81||j===103){
+ if(j===81){
   // The riser and holder sit above the case until the card is secured.
   if(s===19)seat(up,18)
   if(s===20)move(21,22,up,12)
@@ -43,10 +44,16 @@ export function routeFor(s,j,side,c){
  }else if(j===95||j===96){
   seat(j===95?up:down,6)
   move(28,29,right,15)
- }else if(j===97||j===101||j===102){
+ }else if([97,101,102,103,119,120].includes(j)){
+  // Fit the socket and printed GPU surround to the loose acrylic first.
+  // All four parts share a rigid translation onto the computer base.
   if(j===97)seat(right,12)
-  else seat(j===101?left:right,8)
-  move(33,34,right,16)
+  else if(j===103)seat(right,11,.4,1)
+  else if(j===101||j===102)seat(left,8,0,.48)
+  else seat(right,7,.78,1) // Fit both edge strips last.
+  move(33,33.72,right,16)
+  // Clear the lower rail and GPU holder, then settle onto the slots.
+  move(33.68,33.78,up,.48)
  }else if(s>=43&&s<=47){
   if(j===35)seat(up,8,0,.48)
   else if(j===36)seat(up,13,.45)
@@ -117,7 +124,7 @@ export function routeFor(s,j,side,c){
    case 24: case 26: case 37: case 38: case 39: case 40: case 41: case 42:
    case 50: case 56: case 66: seat(up,27);break
    case 11: case 25: case 35: seat(left);break
-   case 29: case 33: seat(right);break
+   case 29: seat(right);break
    case 34: case 55: seat(back);break
    case 88: seat([0,.5,-1]);break
    case 81: case 82: seat(front,17,0,.74);break

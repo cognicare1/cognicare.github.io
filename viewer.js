@@ -1,4 +1,4 @@
-import {routeFor,place,movesAt,buildTime,remaining,faceOffset} from './assembly.js'
+import {routeFor,place,movesAt,buildTime,remaining,faceOffset} from './assembly.js?v=4'
 import * as T from './assets/three.js'
 import {scenes,clamp,smooth,connect} from './story.js'
 const $=s=>document.querySelector(s), canvas=$('canvas'), stage=$('#stage')
@@ -299,10 +299,11 @@ export async function createViewer(onFailure){
   if(i<0)return
   const box=new T.Box3(),all=!parts.some(p=>movesAt(p,i))
   const looseHead=i>=68&&i<=75
+  const loosePanel=i===31||i===32
   $('#replay').textContent=all?'↻ Reset view':'↻ Replay 3D'
   for(const p of parts){
    const moving=movesAt(p,i)
-   p.mesh.visible=p.s<=i&&(!looseHead||p.j===65)
+   p.mesh.visible=p.s<=i&&(!looseHead||p.j===65)&&(!loosePanel||[97,101,102,103].includes(p.j))
    if(p.mesh.visible&&(all||moving)){
     const shift=place(p,i+1,new V())
     box.union(p.box.clone().translate(shift))
@@ -313,6 +314,8 @@ export async function createViewer(onFailure){
   stepSize=Math.min(119,Math.max(32,box.getSize(new V()).length()*1.38))
   yaw=[34,51,55,77,78,83,84,85,86,87,88].includes(i)?2.75:[27,28,29,31,32,33].includes(i)?-1.18:[11,25,35].includes(i)?1.18:.52
   pitch=i<=6&&i>=4?-.8:i<50?.66:.26
+  if(loosePanel){focus.set(-34,7,0);yaw=-1.04;pitch=.29;stepSize=45}
+  if(i===33){focus.set(-11,7,0);yaw=-.98;pitch=.43;stepSize=74}
   if(looseHead){
    focus.set(0,74,faceOffset)
    stepSize=52
@@ -384,7 +387,8 @@ export async function createViewer(onFailure){
   target.copy(focus)
   const size=stepSize*Math.max(1,.92*h/w)/zoom
   camera(yaw,pitch,size,0,step===94&&h<500?-size*.08:0)
-  const phase=motion.matches||still?1:clamp((t-started)/1350)
+  const duration=step===32||step===33?2200:1350
+  const phase=motion.matches||still?1:clamp((t-started)/duration)
   for(const p of parts)if(p.mesh.visible)place(p,step+phase,p.mesh.position,p.mesh.rotation)
   return phase<1
  }

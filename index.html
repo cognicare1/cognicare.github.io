@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161617'/%3E%3Cpath d='M23 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <meta name="description" content="Explore CogniCare in 3D. Build the tabletop robot in 95 steps and see how to separate, transport and reconnect its two modules.">
 <link rel="modulepreload" href="assets/three.js">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -50,6 +50,7 @@
 <small>Build CogniCare</small>
 <div class="row between"><h2>Assembly guide</h2><a class="btn primary" href="#build/1">Start building <svg><use href="#arrow"/></svg></a></div>
 <p>Follow 95 steps in nine chapters. Rotate each assembly, replay a step or watch the original build video.</p>
+<p id="pcFit"></p>
 <div class="resources"><a href="project-robot-assembly.html#overview">Tools &amp; preparation</a>
 <a href="project-robot-assembly.html#prints">80 printable parts</a>
 <a href="https://github.com/cognicare1/CogniCare-Assembly-Documentation/blob/main/Untitled.step">Full assembly STEP ↗</a>
@@ -83,10 +84,11 @@
 <div class="row between"><a href="#assembly">← All chapters</a><a href="project-robot-assembly.html#kit">Kit &amp; tools ↗</a></div>
 <div class="workspace"><div id="mount"></div><article>
 <select id="step" aria-label="Choose a step"></select><progress max="95"></progress>
-<div id="details" aria-live="polite"></div>
+<div id="details" tabindex="0" role="region" aria-label="Step instructions" aria-live="polite"></div>
+<div class="stepActions">
 <div class="row"><button id="prev">Back</button><button id="next" class="primary">Next step →</button></div>
 <div class="row"><button id="replay">↻ Replay 3D</button><button id="watch">▷ Watch clip</button></div>
-</article></div></section>
+</div></article></div></section>
 </main>
 <footer class="wrap"><a href="https://github.com/cognicare1/cognicare.github.io">CogniCare · Tanvir Ahmed Prova ↗</a> <a href="project-robot-assembly.html">Original video guide ↗</a></footer>
 <dialog id="clip"><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
@@ -99,5 +101,5 @@
 <p>After disconnecting the cables and removing the screen and hip bolts, lift the body straight up, then lower it onto the stand.</p></div>
 <button id="replaySplit"><svg><use href="#rotate"/></svg>Replay</button></div>
 </dialog>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body></html>

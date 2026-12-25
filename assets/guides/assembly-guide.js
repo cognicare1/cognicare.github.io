@@ -149,7 +149,7 @@ function renderKit(tab = 0) {
   $('#agKitTabs').innerHTML = tabs.map(([n, list], i) => `<button class="ag-tab ${i === tab ? 'on' : ''}" data-kit="${i}" role="tab" aria-selected="${i === tab}">${n}<b>${list.length}</b></button>`).join('');
   const [name, list, groups] = tabs[tab];
   if (name === 'Computer') {
-    $('#agKitBody').innerHTML = `<p class="ag-lede" style="margin-bottom:1.2rem">Our build. Any Mini-ITX system fits the same mounts.</p>${kitCards(list.map(x => typeof x === 'string' ? { name: x } : x))}`;
+    $('#agKitBody').innerHTML = `<p class="ag-lede" style="margin-bottom:1.2rem">${inline(guide.pcFit)}</p>${kitCards(list.map(x => typeof x === 'string' ? { name: x } : x))}`;
   } else if (groups) {
     $('#agKitBody').innerHTML = groups.map(([g, l]) => `<div class="ag-kit-group"><h3>${esc(g)} <b>${l.length}</b></h3><div class="ag-kitlist">${l.map(x => `<div class="ag-kitrow">
         <span class="th">${x.img ? `<img src="${base}${esc(x.img)}" alt="" loading="lazy">` : esc(x.name.slice(0, 1))}</span>

@@ -1,6 +1,7 @@
 {
  "version": 2,
  "title": "Build CogniCare",
+ "pcFit": "The Mini-ITX base requires a **low-profile GPU with its short bracket** and a **PC power supply no larger than 125 × 150 × 86 mm** (depth × width × height).",
  "subtitle": "The complete assembly guide, from bare aluminium to a working robot.",
  "intro": "CogniCare is a desktop-sized humanoid robot: a pan-and-tilt head with two display eyes, speakers and a visor, a 16-inch touchscreen, and a full **ITX PC** inside a rotating base.\n\nThis guide follows the assembly animation step by step. Scroll and the video plays each step; every printed part has a 3D preview you can spin.",
  "notes": "- **Test every servo first** and give it its ID: **1** = hip, **4** = tilt, **5** = pan. Then put them in servo mode at position **500** so nothing moves unexpectedly.\n- Print every part in the **same brand** of PLA so the colour matches.\n- Drive screws at about **1 Nm** with the drill's clutch, then finish by hand so you don't crack printed parts.\n- Nearly every fastener is **M5**, going into drop-in T-nuts in the 2020 profiles. All outer panels (the base's acrylic boards and the nine body panels) fix with **M5 countersunk screws**.\n- Every printed part is **white Creality Hyper PLA**. Print every **gear** at **70 % infill**.\n- **Plan your cables early.** Everything from the upper body leaves through the umbilical cord port on the back and plugs into the I/O panel on the base. Leave slack so the hip can rotate without yanking cables.",
@@ -522,7 +523,7 @@
    },
    {
     "name": "Gigabyte RTX 3050 OC Low Profile 6 GB",
-    "note": "low-profile GPU",
+    "note": "Low-profile card and low-profile bracket required. Check card length and thickness against the holder.",
     "img": "img/comp-gpu.jpg"
    },
    {
@@ -537,7 +538,7 @@
    },
    {
     "name": "Corsair CX650 PSU",
-    "note": "650 W ATX, non-modular",
+    "note": "650 W ATX, non-modular. Use this size or smaller, up to 125 mm deep × 150 mm wide × 86 mm high.",
     "img": "img/comp-psu.jpg"
    },
    {
@@ -2132,7 +2133,7 @@
      "id": "tnut"
     }
    ],
-   "warning": "The holder fits ATX supplies up to 125 × 150 × 86 mm (made for the Corsair CX650).",
+   "warning": "Check the **PC power supply** before printing. The Corsair CX650 used here is **125 mm deep × 150 mm wide × 86 mm high**. A replacement must fit within all three dimensions.",
    "tools": [
     "printer",
     "hexkeys"
@@ -2146,7 +2147,8 @@
    "phase": "Computer Bay",
    "action": "install",
    "title": "Install the power supply",
-   "text": "Slide the PSU into the holder and screw it in with the screws from the PSU box. We used a **Corsair CX650** (650 W, 80+ Bronze). Any unit of the same size with **non-modular** cables will do.",
+   "text": "Use the compact **Corsair CX650** (650 W, 80+ Bronze, non-modular) or a supply of the same size or smaller. Slide it into the holder and secure it with the screws supplied with the PSU.",
+   "tip": "Maximum case size is **125 × 150 × 86 mm** (depth × width × height). Check the actual case dimensions even if the label says ATX. A smaller unit may need an adapter. Check the mounting holes, cable clearance and exhaust alignment.",
    "components": [
     "Corsair CX650 PSU"
    ],
@@ -2340,8 +2342,9 @@
    "chapter": "compute",
    "phase": "Computer Bay",
    "action": "check",
-   "title": "Next: the GPU",
-   "text": "The motherboard is done. Now the graphics card."
+   "title": "Check the GPU fit",
+   "text": "Choose a **low-profile graphics card** with a **low-profile I/O bracket**. A full-height card or bracket will not fit the base. We used the Gigabyte RTX 3050 OC Low Profile 6 GB.",
+   "tip": "If you choose another low-profile card, check its length, thickness and port positions against the printed holder and side panel before printing."
   },
   {
    "id": "soe05vw3",
@@ -2395,7 +2398,7 @@
    "phase": "Computer Bay",
    "action": "print",
    "title": "Fit the GPU mounting parts",
-   "text": "Print **GPU Holder Mounting Parts**. Of its four holes, bolt the **centre two** to the GPU's bracket, matching the wedge on the print to the bracket.",
+   "text": "If the card shipped with a full-height bracket, swap it for the short bracket first. Print **GPU Holder Mounting Parts**. Align the wedge with the GPU bracket and bolt the **two centre holes** to it.",
    "prints": [
     {
      "part": "GPU Holder Mounting Parts",
@@ -2463,7 +2466,8 @@
    "phase": "Computer Bay",
    "action": "install",
    "title": "Mount the GPU assembly",
-   "text": "Lower the whole GPU assembly into the base and fix it to the 310 mm profiles with M5 countersunk screws. Before tightening the screws, push it **as close as possible to the 340 mm profiles**. Leave room for the HDMI cable.",
+   "text": "Lower the GPU and its holder into the base and fix them to the 310 mm profiles with M5 countersunk screws. Before tightening, push the holder **as close as possible to the 340 mm profiles**. Leave room for the HDMI cable.",
+   "tip": "Set the printed **Updated GPU Backplate v1** aside. It attaches to the I/O side panel in step 33.",
    "hardware": [
     {
      "id": "m5-csk"
@@ -2699,7 +2703,7 @@
    "phase": "Base Panels",
    "action": "laser",
    "title": "Cut the I/O side panel",
-   "text": "Laser-cut the **Right Board (Motherboard IO Side)** from 3 mm acrylic. It has a cut-out for the GX16 connector.",
+   "text": "Laser-cut the **Right Board (Motherboard IO Side)** from 3 mm acrylic. Locate the round GX16 opening and the rectangular GPU cut-out beside it. Keep the panel off the base for the next step.",
    "cuts": [
     "Right Board (Motherboard IO Side)"
    ],
@@ -2713,19 +2717,26 @@
   {
    "id": "sr4ywn2f",
    "start": 163.66666666666666,
-   "end": 170.08333333333334,
+   "end": 173,
    "chapter": "panels",
    "phase": "Base Panels",
    "action": "print",
-   "title": "Mount the GX16 socket",
-   "text": "Print the **GX 16 Holder** and fix the **male GX16-3** connector in it with its own nut. Then bolt the holder to the panel with M5 screws and nuts.",
+   "title": "Fit the socket and GPU backplate",
+   "text": "Print the **GX 16 Holder** and **Updated GPU Backplate v1**. Secure the male GX16-3 connector in its holder with the supplied nut. Bolt the holder to the loose I/O panel with M5 screws and nuts.\n\nFrom the outer face, fit the printed backplate into the rectangular GPU cut-out. Align its slots and fasten it to the **panel** with M5 countersunk screws and nuts.",
    "prints": [
     {
      "part": "GX 16 Holder",
      "qty": 1
+    },
+    {
+     "part": "Updated GPU Backplate v1",
+     "qty": 1
     }
    ],
    "hardware": [
+    {
+     "id": "m5-csk"
+    },
     {
      "id": "m5-nut"
     }
@@ -2751,21 +2762,17 @@
   },
   {
    "id": "sw5cj0kd",
-   "start": 170.08333333333334,
+   "start": 173,
    "end": 177.54166666666666,
    "chapter": "panels",
    "phase": "Base Panels",
    "action": "assemble",
    "title": "Fit the I/O side panel",
-   "text": "Print two **Screw Support for Board Small**, lay them along the panel edge and fix the panel to the frame with four M5 countersunk screws and drop-in T-nuts.\n\nThen add the printed **Updated GPU Backplate v1** with the same screws and nuts.",
+   "text": "Bring the **complete I/O panel** to the base with the GX16 socket and GPU backplate attached. Align the backplate opening with the GPU ports.\n\nPlace the two printed **Screw Support for Board Small** strips along the top and bottom edges. Secure the panel to the frame with four M5 countersunk screws and drop-in T-nuts.",
    "prints": [
     {
      "part": "Screw Support for Board Small",
      "qty": 2
-    },
-    {
-     "part": "Updated GPU Backplate v1",
-     "qty": 1
     }
    ],
    "hardware": [
