@@ -31,13 +31,17 @@ export function routeFor(s,j,side,c){
  if(j===65&&s===71)s=70
  if(j===67)s=77
  if(j===128)s=83
- if(j===81&&s===20&&c===1)s=19
+ if(j===81&&c===1)s=19
  if(j===81&&s===21)s=20
 
  if(j===81){
   // The riser and holder sit above the case until the card is secured.
-  if(s===19)seat(up,18)
-  if(s===20)move(21,22,up,12)
+  if(s===19&&c===1)seat(up,11,.4,1)
+  if(s===19&&c===0)seat(up,8,0,.38)
+  if(s===20){
+   if(c===0)seat(up,8)
+   move(21,22,up,12)
+  }
   if(s===22)seat([0,1,1],11)
   move(23,24,up,21)
   move(23.62,23.89,front,1.2)
@@ -68,11 +72,15 @@ export function routeFor(s,j,side,c){
   if(j===47)seat(front,16)
   else seat(up,j===45?9:17)
   move(54,54.72,up,36)
-  // Expose the lower panel mounts, then return the bracket to the rails.
-  if(j===47){
-   move(80.35,81,back,30)
-   move(82.74,83,front,30)
-  }
+ }else if(j===137||j===127){
+  // Attach the camera connector on the bench while the chest is accessible.
+  s=89
+  if(j===137)seat(front,10,0,.4)
+  move(89.42,90,front,18)
+ }else if(j===135||j===145){
+  // Seat the screen, then bring the magnetic clip down behind its top edge.
+  if(j===135)seat([0,.58,1],23,0,.55)
+  else seat([0,.866,-.5],16,.57,1)
  }else if(j===50||j===51){
   if(j===51)seat(up,8)
   move(59,60,up,12)
@@ -127,8 +135,8 @@ export function routeFor(s,j,side,c){
    case 29: seat(right);break
    case 34: case 55: seat(back);break
    case 88: seat([0,.5,-1]);break
-   case 81: case 82: seat(front,17,0,.74);break
-   case 36: case 89: case 92: seat(front);break
+   case 81: case 82: break // curved approaches in place()
+   case 36: seat(front);break
    case 49: {
     const t=(j-38)/3
     seat(up,17,t,t+1/3)
@@ -143,15 +151,30 @@ export function routeFor(s,j,side,c){
    case 67: seat(j===64?front:back,15);break
    case 86: case 87: case 90: case 91:
     seat([side*.7,0,s<88?-1:1],22);break
-   case 93: seat([0,.58,1],25);break
    default: throw Error('Missing approach for CAD part '+j)
   }
  }
  return {s,moves,hinge:s===75?side:0}
 }
+// Panel offsets and angles around the display mount, in centimetres and degrees.
+// The lower section swings in sideways. The midsection tips over the connector.
+const lowerPath=[[8,0,17,30],[8,0,4.3,30],[5,0,3,30],[3,0,2.5,20],[1.5,0,2,11],[.96,0,2.2,8],[0,0,0,0]]
+const midPath=[[0,15,19,0],[0,14,12,0],[0,11,7,12],[0,6,2,20],[0,3,0,18],[0,1,0,12],[0,0,0,0]]
+function swing(p,time,out,rotation){
+ const lower=p.j===131,path=lower?lowerPath:midPath
+ const t=ease(time-p.s)*(path.length-1)
+ const i=Math.min(path.length-2,Math.floor(t))
+ const [x,y,z,degrees]=path[i].map((v,k)=>v+(path[i+1][k]-v)*(t-i))
+ const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+ // Rotate about (0,32,7) instead of the world origin.
+ if(lower)out.set(x-7*s,y,z+7*(1-c))
+ else out.set(x,y+32*(1-c)+7*s,z+7*(1-c)-32*s)
+ if(rotation)rotation[lower?'y':'x']=a
+}
 export function place(p,time,out,rotation){
  out.set(0,0,0)
- if(rotation)rotation.y=0
+ if(rotation)rotation.set(0,0,0)
+ if((p.j===130||p.j===131)&&time<p.s+1)swing(p,time,out,rotation)
  for(const {from,to,axis,length} of p.moves){
   if(time>=to)continue
   const d=length*remaining(time,from,to)

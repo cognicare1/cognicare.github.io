@@ -44,6 +44,8 @@ dialog{width:min(800px,96%);border:0;border-radius:15px}
 dialog::backdrop{background:#112433aa}
 video{width:100%;max-height:72vh}
 #close{float:right;height:36px}
+#clip p{margin:0 92px 12px 0;font-size:14px;line-height:1.45}
+#clip video{max-height:min(72dvh,100dvh - 144px)}
 [hidden]{display:none!important}
 :root{--a:#1b1b1e;--ink:#161617;--line:#dedede;--bar:68px;--ease:cubic-bezier(.2,.72,.28,1)}
 html{scroll-padding-top:var(--bar)}
@@ -249,25 +251,26 @@ progress::-webkit-progress-value{background:var(--teal)}
 #photoSteps button:before{content:"";width:7px;height:7px;background:#66676b;border-radius:12px;transition:.3s}
 #photoSteps button[aria-current=true]:before{width:19px;background:var(--mint)}
 body:has(dialog[open]){overflow:hidden}
-#largePhoto,#separation{padding:0;max-width:94vw;max-height:94dvh;background:#111214;color:white;border:1px solid #ffffff30;border-radius:22px;margin:auto}
+#largePhoto{padding:0;max-width:94vw;max-height:94dvh;background:#111214;color:white;border:1px solid #ffffff30;border-radius:22px;margin:auto}
 #largePhoto{width:fit-content}
 #largePhoto img{display:block;max-width:93vw;max-height:92dvh}
-#largePhoto .dismiss,#separation .dismiss{background:#18191bbb;font-size:24px;font-weight:500}
-#separation{width:min(960px,94vw)}
-#splitMount,#splitMount #stage{height:min(65dvh,660px);background:radial-gradient(ellipse at 50% 84%,#353639,transparent 75%),#070708}
+#largePhoto .dismiss{background:#18191bbb;font-size:24px;font-weight:500}
+#separation{background:#141518;border:1px solid #ffffff20;border-radius:24px;overflow:hidden;margin:24px auto 48px}
+#splitMount,#splitMount #stage{height:clamp(330px,100dvh - 424px,650px);background:radial-gradient(ellipse at 50% 84%,#353639,transparent 75%),#070708}
 #splitMount #hint{color:#ccc}
 #splitMount .controls{background:#1e1e20;border:1px solid #ffffff38;right:50%;transform:translateX(50%)}
 #splitMount .controls button{background:transparent}
 #timeline{display:block;width:calc(100% - 48px);margin:0 24px;height:24px;appearance:none;background:linear-gradient(to right,var(--mint) var(--played),#ffffff42 var(--played)) center/100% 3px no-repeat;cursor:ew-resize}
 #timeline::-webkit-slider-thumb{appearance:none;background:white;border-radius:50%;width:13px;height:13px}
 #timeline::-moz-range-thumb{background:white;border:none;border-radius:50%;width:13px;height:13px}
-#separation::backdrop,#largePhoto::backdrop{background:#000b;backdrop-filter:blur(9px)}
-@media(prefers-reduced-motion:reduce){#replaySplit{display:none}}
-@media(min-width:1001px) and (max-height:900px){
- #transport{padding:56px 0}
- #transport .wrap>p{margin-bottom:26px}
+#largePhoto::backdrop{background:#000b;backdrop-filter:blur(9px)}
+@media(min-width:1001px) and (max-height:1100px){
+ #transport{padding:38px 0}
+ #transport h2{font-size:clamp(45px,4.5vw,62px);margin:12px 0}
+ #transport .wrap>p{margin-bottom:24px;max-width:860px;font-size:18px}
+ #transport .splitCaption{min-height:128px}
 }
-.splitCaption{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 32px}
+.splitCaption{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 26px 20px}
 .splitCaption h3{font-size:22px;margin:0;letter-spacing:-.04em}
 .splitCaption p{font-size:15px;margin:6px 0 0}
 @media(max-width:1000px){
@@ -281,25 +284,22 @@ body:has(dialog[open]){overflow:hidden}
  #transport .row{align-items:start;flex-direction:column;gap:0}
  #transport h2{font-size:clamp(29px,8vw,40px)}
  #transport .wrap>p{margin:12px 0 20px}
- #split{height:38px;font-size:13px;padding:0 15px}
  .travel{display:block}
  #photo{border-radius:16px}
  .travelCopy{display:flex;flex-direction:column-reverse;max-width:none;padding:0;min-height:300px;justify-content:flex-end}
  #photoActions{margin:14px 0 24px;justify-content:center}
  #photoSteps button{width:26px}
  .travelCopy h3{margin:10px 0}
- #splitMount,#splitMount #stage{height:57dvh}
- .splitCaption{flex-wrap:wrap;padding:18px;gap:12px}
+ .splitCaption{flex-wrap:wrap;gap:12px}
  .splitCaption h3{font-size:19px}
  .splitCaption p{font-size:14px}
  .splitCaption button{height:36px;padding:0 14px;font-size:13px}
 }
 @media(max-width:365px){header .btn svg{display:none}header .btn{padding:0 9px}nav{margin-right:7px}}
-@media(max-height:500px){#splitMount,#splitMount #stage{height:66dvh}.splitCaption{flex-wrap:nowrap;padding:12px 18px}.splitCaption p{font-size:12px}}
 /* Build preparation and workshop references */
 #assembly h3,#catalogue h3{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.04em;margin:42px 0 18px}
 #assembly #cards{margin-top:0}
-#prepCards,.partGrid,.kitGrid,.stepGrid,.visorSteps{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#prepCards,.partGrid,.kitGrid,.stepGrid{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr))}
 #prepCards button{background:white;flex-direction:column;height:auto;gap:14px;padding:18px 8px 14px;border:1px solid var(--line);border-radius:17px}
 #prepCards img{width:100%;height:94px;object-fit:contain}
 #prepare{scroll-margin-top:24px}
@@ -322,8 +322,8 @@ body:has(dialog[open]){overflow:hidden}
 .partInfo small{color:var(--teal)}
 .partInfo h3{font-size:22px;margin:6px 0;letter-spacing:-.03em}
 .partInfo p{font-size:15px;margin:0 0 16px}
-.displayPhoto{width:100%;aspect-ratio:1.9;object-fit:cover;object-position:center 47%;display:block;border-radius:14px}
-.atDisplay{display:grid;grid-template-columns:42% 1fr;gap:5%;align-items:center;margin:24px 0}
+
+.atDisplay{display:grid;grid-template-columns:42% 1fr;gap:5%;align-items:center;margin:32px 0}
 .textBtn{display:block;border:0;background:none;padding:0;color:var(--teal);height:auto;min-height:24px}
 #details .textBtn{margin:10px 0 16px;text-align:left}
 #details h4{margin:16px 0 6px}
@@ -339,9 +339,9 @@ body:has(dialog[open]){overflow:hidden}
 #library::backdrop{background:#07080acc;backdrop-filter:blur(10px)}
 .libraryBar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
 .libraryBar .dismiss{position:static;background:#f3f4f5;font-size:22px;flex-shrink:0}
-#categories,.segments,#modes,.fileRow{display:flex;gap:5px;align-items:center}
+#categories,.segments,.fileRow{display:flex;gap:5px;align-items:center}
 #categories,.segments{flex-wrap:wrap}
-#categories button,.segments button,#separation #modes button{padding:0 14px;height:36px;font-size:13px;white-space:nowrap;border:0;background:transparent}
+#categories button,.segments button{padding:0 14px;height:36px;font-size:13px;white-space:nowrap;border:0;background:transparent}
 #categories button:hover,.segments button:hover{background:#f2f5f6;transform:none;box-shadow:none}
 #categories button[aria-pressed=true]{background:var(--ink);color:white}
 .segments{margin:0 0 18px}
@@ -362,33 +362,25 @@ body:has(dialog[open]){overflow:hidden}
 .profileRow>div>div{background:linear-gradient(#799598,#e1ebeb 31%,#457071 32%,#254749 65%,#b4c6c8 66%,#8ba5a7);height:18px;border-radius:3px;margin-bottom:6px}
 .partGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .partCard{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;overflow-wrap:anywhere}
-.partCard img,.visorSteps img{width:100%;height:130px;object-fit:contain;margin-bottom:14px}
+.partCard img{width:100%;height:130px;object-fit:contain;margin-bottom:14px}
 .partCard>span{margin-bottom:14px}
 .partCard>div{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;font-size:12px}
 .partCard label,.splitCaption label{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;cursor:pointer}
 .partCard input,.splitCaption input{width:17px;height:17px;accent-color:var(--teal);margin:0}
 .partCard:has(:checked){border-color:var(--teal)}
-.visorSteps{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:32px 0 20px}
-.visorSteps strong{display:block;margin-bottom:8px;font-size:17px}
-#catalogue .visorSteps p{font-size:15px}
 .fileRow{flex-wrap:wrap;gap:12px 22px;font-size:14px}
-.wiring{display:grid;grid-template-columns:42% 1fr;gap:5%;align-items:center}
-.routeVisual{background:#f5f5f7;border-radius:16px;overflow:hidden}
-#loopPhoto{position:relative;aspect-ratio:1;overflow:hidden}
+.wiring{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#loopPhoto,#centreDiagram{position:relative;aspect-ratio:1.21;overflow:hidden;border-radius:16px;background:#f4f6f7}
 #loopPhoto img,#loopPhoto svg{position:absolute;width:155%;height:auto;aspect-ratio:3/4;left:-7%;bottom:0}
 #loopPhoto path{stroke:#5ffff3;stroke-width:13;stroke-dasharray:36 32}
 #loopPhoto circle{fill:#5ffff3;stroke:#033;stroke-width:9}
 #centreDiagram{text-align:center;color:var(--teal);font-size:13px;padding-bottom:15px}
-#centreDiagram svg{display:block;width:90%;height:auto;margin:auto}
+#centreDiagram svg{display:block;width:100%;height:94%;margin:auto}
 #catalogue .subtle{font-size:14px;margin:14px 0 8px}
-#modes{width:max-content;margin:12px auto 0;padding:4px;border-radius:40px;background:#252628}
-#separation #modes [aria-pressed=true]{background:#fff;color:#111}
-#splitMount,#splitMount #stage{height:clamp(240px,94dvh - 270px,620px)}
-.splitCaption{padding:16px 26px 20px}
 .splitCaption input{accent-color:var(--mint)}
 @media(max-width:950px){
  #prepCards,.partGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .kitGrid,.visorSteps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kitGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #categories button,.segments button{padding:0 9px;font-size:12px}
 }
 @media(max-width:700px){
@@ -400,17 +392,51 @@ body:has(dialog[open]){overflow:hidden}
  #prepCards button{padding:12px 2px;font-size:12px}
  .partGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .partCard{padding:10px}
- .kitGrid,.wiring,.atDisplay{grid-template-columns:1fr;gap:10px}
+ .kitGrid,.wiring,.atDisplay{grid-template-columns:1fr;gap:18px}
  .kitGrid img{width:24%}
- .routeVisual{width:min(100%,325px);margin:auto}
- .visorSteps{gap:10px 16px;margin:12px 0}
- .partCard img,.visorSteps img{height:95px}
+ .partCard img{height:95px}
  .profileRow{gap:6px;font-size:14px}
  .splitCaption{padding:12px 16px}
- #modes{margin-left:10px}
- #separation #modes button{height:32px;font-size:12px;padding:0 10px}
- #separation .dismiss{right:8px;top:12px}
- #splitMount,#splitMount #stage{height:clamp(230px,94dvh - 306px,560px)}
+ #splitMount,#splitMount #stage{height:clamp(300px,49dvh,540px)}
 }
-@media(max-width:360px){#separation #modes button{padding:0 7px}.visorSteps{grid-template-columns:1fr}}
+
 @media(max-height:500px){#splitMount,#splitMount #stage{height:58dvh}}
+#transport #replaySplit{background:white;color:#191a1c;border:none;min-width:106px}
+.playback{flex-shrink:0;text-align:center}
+.splitCaption{min-height:148px;max-width:960px;margin:auto}
+#transport .splitCaption p{font-size:15px;max-width:650px}
+#photoActions{gap:8px}
+.visorGuide{max-width:680px;margin:auto}
+.visorGuide>img,.visorGuide details img{width:100%;display:block;margin:18px auto}
+.visorGuide summary{color:var(--teal)}
+.mouldPair,.panSeries{display:flex;gap:12px;justify-content:center;text-align:center}
+.mouldPair>div{width:42%}
+.mouldPair img{display:block;width:100%;height:120px;object-fit:contain;margin-bottom:12px}
+.instructionArt{height:auto;border-radius:14px;padding:12px;flex-direction:column;width:100%;color:var(--teal)}
+.instructionArt img{max-width:100%;max-height:210px}
+.panSeries{gap:6px;margin-bottom:20px}
+.panSeries figure{margin:0;flex:1;font-size:12px}
+.panSeries a{border:0}
+.panSeries img{width:100%;display:block;border-radius:10px;margin-bottom:6px}
+.routeOption{display:flex;flex-direction:column;min-width:0}
+.routeOption button{margin-top:auto}
+.routeOption [aria-pressed=true]{background:#dcf5f1;color:#005c58;border-color:#93d4ca}
+#catalogue #routeChoice{margin:18px 0 10px}
+.displayRoute{position:relative;overflow:hidden;aspect-ratio:1.05;border-radius:16px;width:100%}
+.displayRoute img,.displayRoute svg{position:absolute;width:173%;height:auto;aspect-ratio:3/4;left:-40%;top:-81%}
+.displayRoute path{stroke:#54fff3;stroke-width:14;stroke-dasharray:37 30}
+.displayRoute circle{fill:#54fff3;stroke:#034645;stroke-width:7}
+#details .displayRoute{max-width:360px;margin:12px auto}
+#catalogue #centreDiagram{font-size:12px}
+@media(max-width:760px){
+ #transport .splitCaption{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:202px}
+ #transport .splitCaption p{font-size:14px}
+ .playback{display:flex;align-items:center;gap:10px;justify-content:space-between}
+ .splitCaption label{margin-top:0;font-size:12px}
+ #transport #replaySplit{min-width:78px}
+ #photoSteps button{width:21px}
+ #photoActions>button{width:38px;height:38px}
+ #catalogue .routeOption p{margin-bottom:12px}
+ #catalogue .routeOption h4{margin-top:10px}
+ #catalogue .routeOption+.routeOption{margin-top:12px}
+}

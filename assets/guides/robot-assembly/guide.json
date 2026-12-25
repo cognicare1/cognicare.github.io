@@ -1,7 +1,7 @@
 {
  "version": 2,
  "title": "Build CogniCare",
- "computerChoice": "We built CogniCare with a **Mini-ITX desktop PC** because it takes up the most space of the configurations shown. You can also use a **Mac mini** or a **single-board computer (SBC)**. Adapt the mounts and cable routing to your computer.",
+ "computerChoice": "We chose a **Mini-ITX desktop** to show the largest of these builds. A **Mac mini**, a **single-board computer (SBC)** or another computer can also fit. The supplied outer panels and mounts are designed for Mini-ITX. Adapt them to your ports, mounting points and ventilation.",
  "pcFit": "For the desktop build, use a **low-profile GPU with its short bracket** and a **PC power supply no larger than 125 × 150 × 86 mm** (depth × width × height).",
  "harness": "After assembling the desktop build, wrap the cables that run together with **cloth wire harness tape** to form one tidy bundle. Leave the connectors accessible and the loop loose enough for the hip to turn.",
  "subtitle": "The complete assembly guide, from bare aluminium to a working robot.",
@@ -140,6 +140,10 @@
    "name": "6804-2RS bearing",
    "spec": "20 × 32 × 7 mm",
    "img": "img/hw-6804.jpg"
+  },
+  "m3-screw": {
+   "name": "M3 machine screw",
+   "spec": "Riser to GPU holder"
   }
  },
  "tools": {
@@ -165,12 +169,12 @@
   },
   "laser": {
    "name": "Laser cutter",
-   "note": "bed of at least 2.5 × 2.5 ft",
+   "note": "bed of at least 2.5 × 2.5 ft. Rent or borrow for this part of the build.",
    "img": "img/tool-laser.jpg"
   },
   "saw": {
    "name": "Mitre saw",
-   "note": "best for square cuts on the 2020 profiles",
+   "note": "best for square cuts on the 2020 profiles. Rent or borrow for this part of the build.",
    "img": "img/tool-mitre-saw.jpg"
   },
   "hacksaw": {
@@ -195,7 +199,7 @@
   },
   "heatgun": {
    "name": "Heat gun",
-   "note": "heat-shrink and forming the visor",
+   "note": "heat-shrink and forming the visor. Rent or borrow for this part of the build.",
    "img": "img/tool-heat-gun.jpg"
   },
   "multimeter": {
@@ -287,13 +291,13 @@
    },
    {
     "name": "Laser cutter",
-    "note": "bed of at least 2.5 × 2.5 ft",
+    "note": "bed of at least 2.5 × 2.5 ft. Rent or borrow for this part of the build.",
     "img": "img/tool-laser.jpg",
     "id": "laser"
    },
    {
     "name": "Mitre saw",
-    "note": "best for square cuts on the 2020 profiles",
+    "note": "best for square cuts on the 2020 profiles. Rent or borrow for this part of the build.",
     "img": "img/tool-mitre-saw.jpg",
     "id": "saw"
    },
@@ -323,7 +327,7 @@
    },
    {
     "name": "Heat gun",
-    "note": "heat-shrink and forming the visor",
+    "note": "heat-shrink and forming the visor. Rent or borrow for this part of the build.",
     "img": "img/tool-heat-gun.jpg",
     "id": "heatgun"
    },
@@ -464,17 +468,20 @@
    {
     "name": "ViewSonic TD1655 touchscreen",
     "qty": 1,
-    "img": "img/el-td1655.jpg"
+    "img": "img/el-td1655.jpg",
+    "note": "Our example. Choose another touchscreen and adapt the display holder to its back plate and ports."
    },
    {
     "name": "4-inch HDMI display",
     "qty": 2,
-    "img": "img/el-hdmi4.jpg"
+    "img": "img/el-hdmi4.jpg",
+    "note": "One per eye in our build. Other small screens can fit with matching holders."
    },
    {
     "name": "52 mm speaker driver",
     "qty": 2,
-    "img": "img/el-speaker.jpg"
+    "img": "img/el-speaker.jpg",
+    "note": "One left and one right. We removed the housings from a Havit SK760 speaker set and reused both drivers."
    },
    {
     "name": "Boya BY-M1 microphone",
@@ -492,14 +499,15 @@
     "img": "img/el-gx16.jpg"
    },
    {
-    "name": "Astra depth camera",
+    "name": "Orbbec Astra depth camera",
     "qty": 1,
-    "img": "img/el-astra.jpg"
+    "img": "img/el-astra.jpg",
+    "note": "Optional. Use the camera that suits your application and adapt the chest or head mount."
    },
    {
-    "name": "Speaker amplifier board",
+    "name": "Speaker controller board",
     "qty": 1,
-    "note": "we reused the one from the Havit SK717"
+    "note": "We reused the controller from the same Havit SK760 set."
    }
   ],
   "computer": [
@@ -544,8 +552,8 @@
     "img": "img/comp-psu.jpg"
    },
    {
-    "name": "Cooler Master 300 mm PCIe 4.0 riser",
-    "note": "PCIe riser cable",
+    "name": "Cooler Master PCIe 4.0 x16 300 mm riser cable",
+    "note": "Secure the slot end to GPU Holder Main with M3 screws.",
     "img": "img/comp-riser.jpg"
    },
    {
@@ -2119,7 +2127,7 @@
    "phase": "Computer Bay",
    "action": "print",
    "title": "Mount the PSU holder",
-   "text": "The guide shows the Mini-ITX desktop because it takes up the most space. With a **Mac mini**, **single-board computer (SBC)** or NUC, use mounts for your device and skip any desktop components you don’t need.\n\nFor the desktop, print the **Power Supply Holder That Connects with Aluminium Profile** and fix it in one corner with M5 × 10 mm socket screws and drop-in T-nuts. The PSU's power inlet must face a **340 mm** profile.",
+   "text": "The guide shows the Mini-ITX desktop because it takes up the most space. With a **Mac mini**, **single-board computer (SBC)** or NUC, adapt the outer panels and mounts to your device and skip any desktop components you don’t need.\n\nFor the desktop, print the **Power Supply Holder That Connects with Aluminium Profile** and fix it in one corner with M5 × 10 mm socket screws and drop-in T-nuts. The PSU's power inlet must face a **340 mm** profile.",
    "prints": [
     {
      "part": "Power Supply Holder That Connects with Aluminium Profile",
@@ -2355,8 +2363,8 @@
    "chapter": "compute",
    "phase": "Computer Bay",
    "action": "print",
-   "title": "Print the GPU holder",
-   "text": "Print **GPU Holder Main**. Melt **M3 inserts** into the two small holes and **M5 inserts** into the larger ones. Then screw the slot end of the PCIe riser into the lower part.",
+   "title": "Fit the PCIe riser",
+   "text": "Print **GPU Holder Main** and install the two M3 heat-set inserts in the small holes. Align the slot end of the **Cooler Master PCIe 4.0 x16 300 mm riser cable** with those holes and secure it with two M3 screws. Then fit the M5 inserts in the larger mounting holes.",
    "prints": [
     {
      "part": "GPU Holder Main",
@@ -2369,12 +2377,16 @@
      "spec": "×2"
     },
     {
+     "id": "m3-screw",
+     "spec": "×2"
+    },
+    {
      "id": "m5-insert",
      "spec": "×2"
     }
    ],
    "components": [
-    "Cooler Master 300 mm PCIe 4.0 riser"
+    "Cooler Master PCIe 4.0 x16 300 mm riser cable"
    ],
    "tools": [
     "printer",
@@ -2399,8 +2411,8 @@
    "chapter": "compute",
    "phase": "Computer Bay",
    "action": "print",
-   "title": "Fit the GPU mounting parts",
-   "text": "If the card shipped with a full-height bracket, swap it for the short bracket first. Print **GPU Holder Mounting Parts**. Align the wedge with the GPU bracket and bolt the **two centre holes** to it.",
+   "title": "Attach the mounting parts to the GPU",
+   "text": "Fit the short bracket to the low-profile GPU. Align the wedge of the printed **GPU Holder Mounting Parts** with the card’s bracket. Bolt the two centre holes to the bracket while the card is still outside the holder.",
    "prints": [
     {
      "part": "GPU Holder Mounting Parts",
@@ -2423,8 +2435,8 @@
    "chapter": "compute",
    "phase": "Computer Bay",
    "action": "install",
-   "title": "Seat the GPU",
-   "text": "Push the GPU into the riser's PCIe slot and check it's fully seated. The outer side of the mounting part lines up with the M5 inserts in **GPU Holder Main**: fix it there with M5 × 10 mm screws.",
+   "title": "Slide in the GPU and bracket",
+   "text": "Slide the card and its attached mounting parts into **GPU Holder Main** as a single unit. Seat the card fully in the PCIe riser slot. Align the outer mounting holes with the M5 inserts and secure the bracket with M5 × 10 mm screws.",
    "hardware": [
     {
      "id": "m5-socket",
@@ -2443,7 +2455,7 @@
    "phase": "Computer Bay",
    "action": "print",
    "title": "Add the GPU support",
-   "text": "Print **GPU Holder Additional Support** and bolt it on with M5 screws and hex nuts. It locks the card in place so it can't work loose in transport.",
+   "text": "Our **GPU Holder Additional Support** fits the Gigabyte RTX 3050 OC Low Profile. Check the fit against your card and adapt the print if needed. Bolt the support on with M5 screws and hex nuts to brace the card during transport.",
    "prints": [
     {
      "part": "GPU Holder Additional Support",
@@ -2684,8 +2696,8 @@
    "phase": "Cooling & Top Frame",
    "action": "wire",
    "title": "Wire the PC",
-   "text": "Connect the CPU, GPU and PSU cables now. The outer panels go on next and make access much harder.",
-   "tip": "Power it on once and check everything works before closing it up. Having someone experienced check your cable routing helps. Keep the motherboard's I/O side clear. The cables coming down from the robot's body plug in there later.",
+   "text": "Connect the CPU, GPU and PC power supply before fitting the panels. Prepare the servo supply leads for the GX16 socket and emergency stop now, while the frame is open. Leave enough length to reach the loose I/O panel and the switch on the top board.",
+   "tip": "Connect the GX16 end while the side panel is accessible. Route the switch leads through the top board in step 41 and finish the switch connection in step 42.",
    "tools": [
     "cutters",
     "multimeter",
@@ -2695,7 +2707,9 @@
    "components": [
     "PSU cables: 24-pin ATX, 8-pin CPU, PCIe power",
     "Front-panel and fan connectors"
-   ]
+   ],
+   "warning": "Disconnect both mains feeds before wiring. Have a qualified person make and test all mains connections before applying power.",
+   "safety": "https://www.hse.gov.uk/electricity/faq.htm"
   },
   {
    "id": "smmrvxbn",
@@ -2760,7 +2774,8 @@
       "f3d": "GX 16-3 Male.f3d"
      }
     }
-   ]
+   ],
+   "tip": "Have the prepared servo supply lead connected to the GX16 socket before installing the panel. Keep the emergency-stop leads accessible for the top board."
   },
   {
    "id": "sw5cj0kd",
@@ -2840,7 +2855,7 @@
    "phase": "Base Panels",
    "action": "laser",
    "title": "Fit the left panel & power inlet",
-   "text": "Laser-cut the **Left Board** and press-fit the printed **AC Power Enter Hole** into it.\n\nTwo mains cables pass through here: one powers the PC, the other runs through the emergency stop to the GX16 socket. Leave both long.",
+   "text": "Laser-cut the **Left Board** and press-fit the printed **AC Power Enter Hole**. If the fit is loose, use tape to help hold the printed trim in place.",
    "prints": [
     {
      "part": "AC Power Enter Hole",
@@ -2857,7 +2872,16 @@
    "components": [
     "3 mm frosted acrylic sheet",
     "Two 220 V mains cables"
-   ]
+   ],
+   "tip": "Route both the PC power cable and the servo SMPS supply cable through this entry. Keep enough length for the emergency stop and GX16 socket.",
+   "warning": "Tape holds the trim only. Use proper cable strain relief and keep the mains feeds disconnected.",
+   "images": [
+    {
+     "src": "img/power-inlet.png",
+     "caption": "Both supply cables enter through the printed trim on the left panel."
+    }
+   ],
+   "safety": "https://www.hse.gov.uk/electricity/faq.htm"
   },
   {
    "id": "suecz30f",
@@ -3011,7 +3035,7 @@
    "phase": "Base Panels",
    "action": "laser",
    "title": "Lay the top board",
-   "text": "Laser-cut the **Top Board** and lay it on the frame. The **square cut-out** must sit on the GPU/fan side: the emergency-stop cable is routed through it.",
+   "text": "Before lowering the **Top Board**, feed the emergency-stop leads through the square opening on the GPU and fan side. Keep the wires clear of the frame edges as the board seats.",
    "cuts": [
     "Top Board"
    ],
@@ -3030,7 +3054,7 @@
    "phase": "Base Panels",
    "action": "wire",
    "title": "Top supports & emergency stop",
-   "text": "Print four **Top Board Screw Support** and fix the top board with M5 countersunk screws and drop-in T-nuts.\n\nPrint the **Emergency Switch Holder**, mount the **AB6-A emergency stop** and solder its wires:\n\n- One 220 V cable feeds the PSU directly.\n- A second 220 V cable enters through the AC inlet, runs through the emergency stop and on to the GX16 socket.",
+   "text": "Fit the four **Top Board Screw Supports** and secure the top board with M5 countersunk screws and drop-in T-nuts. Mount the **AB6-A emergency stop** in its printed holder. Have the prepared switch leads connected and tested before applying power.",
    "prints": [
     {
      "part": "Top Board Screw Support",
@@ -3054,7 +3078,7 @@
     "220 V mains cable, plug & socket",
     "Heat-shrink tubing"
    ],
-   "warning": "This is **mains voltage**. Insulate every joint with heat-shrink and test with the plug out.",
+   "warning": "Keep both mains feeds disconnected during installation. The emergency stop interrupts the servo supply only. The PC has a separate feed.",
    "tools": [
     "printer",
     "hexkeys",
@@ -3072,7 +3096,8 @@
       "f3d": "AB6-A Emergency Switch.f3d"
      }
     }
-   ]
+   ],
+   "safety": "https://www.hse.gov.uk/electricity/faq.htm"
   },
   {
    "id": "soxcb9rt",
@@ -3918,7 +3943,7 @@
    "phase": "Head",
    "action": "install",
    "title": "Add the head inserts",
-   "text": "Melt **M5 heat-set inserts** into the holes in the **Head Front with Ribs**. Most head parts screw into them.",
+   "text": "Fit the **M5 heat-set inserts** into the circled bosses inside the **Head Front with Ribs**. Use inserts 8 mm long and 7 mm in outside diameter. Press each straight into its hole with the insert tip and let it cool before fitting a screw.",
    "hardware": [
     {
      "id": "m5-insert"
@@ -3926,6 +3951,12 @@
    ],
    "tools": [
     "solder"
+   ],
+   "images": [
+    {
+     "src": "img/head-inserts.png",
+     "caption": "Head front viewed from inside. The blue circles mark insert locations."
+    }
    ]
   },
   {
@@ -3936,7 +3967,7 @@
    "phase": "Head",
    "action": "print",
    "title": "Make the visor",
-   "text": "The visor is a curved sheet of 2–2.5 mm clear acrylic.\n\n1. Print the **Eye Glass or Visor** part (it is the mould).\n2. Cut a blank slightly larger than the mould. Heat the acrylic with a heat gun and press it over the mould (a thin cloth in between avoids marks).\n3. Trim it to shape and glue it to the printed **Visor Holder**.",
+   "text": "Print the **Eye Glass or Visor** mould and the **Visor Holder**. Form 2–2.5 mm clear acrylic over the cloth-covered mould, let it cool, then trim it to the holder. Use an adhesive compatible with clear acrylic. Try it on an offcut first.",
    "prints": [
     {
      "part": "Eye Glass or Visor",
@@ -3948,7 +3979,7 @@
      "qty": 1
     }
    ],
-   "warning": "Don't use super glue on acrylic. It fogs the surface.",
+   "warning": "Avoid superglue on the visor. It can fog clear acrylic.",
    "tools": [
     "heatgun",
     "printer",
@@ -3956,7 +3987,8 @@
    ],
    "components": [
     "2–2.5 mm clear acrylic sheet"
-   ]
+   ],
+   "tip": "Tint is optional. Check the eye displays through a sample before bonding. We removed the tint because our LCDs looked too dim."
   },
   {
    "id": "scgktdo9",
@@ -3985,7 +4017,7 @@
    "phase": "Head",
    "action": "print",
    "title": "Build the speakers",
-   "text": "Print the **Left Speaker Holder** and **Right Speaker Holder** and fix a 52 mm driver in each with M4 screws. Ours are the 3 W drivers from a Havit SK717; any driver that fits will do.",
+   "text": "Print the **Left Speaker Holder** and **Right Speaker Holder**. Fix one 52 mm driver in each with M4 screws. We removed the plastic cases from a Havit SK760 speaker set and reused both drivers and the controller board.",
    "prints": [
     {
      "part": "Left Speaker Holder",
@@ -4003,7 +4035,7 @@
    ],
    "components": [
     "52 mm speaker driver ×2",
-    "Speaker amplifier board (from the Havit SK717)"
+    "Speaker controller board"
    ],
    "tools": [
     "printer",
@@ -4067,7 +4099,7 @@
     "Soft HDMI cable ×2",
     "Soft USB cable ×2"
    ],
-   "tip": "One display screw shares a hole with the speaker, so you may need to take the speaker holder off first. Dark filament and a tinted visor look great here.",
+   "tip": "Other small displays can fit behind the visor. Adjust the holders for their dimensions, connectors and viewing angle. Test brightness before adding any tint. One screw is shared with the speaker holder, which may need to come off briefly.",
    "warning": "Use **soft, flexible** HDMI and USB cables. Stiff cables fight the head as it moves.",
    "tools": [
     "printer",
@@ -4094,7 +4126,7 @@
     "hexkeys"
    ],
    "warning": "**Route the cables now, before closing the head.** Feed the eye displays’ HDMI and USB leads, speaker wires, servo leads and any head camera cable through the opening behind the neck. Run them down the rear profiles through the wire guide from step 56.",
-   "tip": "Leave slack for pan and tilt. Keep the bundle clear of gears and screw holes. Check that the head can move both ways without pulling a connector."
+   "tip": "Keep the leads loose for now. Leave enough length to reach the computer and slack at the neck. Check the full pan and tilt range so no gear can catch a wire and no connector takes the strain."
   },
   {
    "id": "sl2upe62",
@@ -4104,7 +4136,7 @@
    "phase": "Head",
    "action": "print",
    "title": "Build the head back",
-   "text": "Join the **Head Back** and **Head Top Camera Holder** with M5 countersunk screws and hex nuts. For a head-mounted camera, use the top mount and route its lead behind the neck. For a chest camera, keep the top cover in place and use the connector in step 93.",
+   "text": "Fit the **Head Top Camera Holder** to the **Head Back** with regular M5 countersunk screws and hex nuts. No heat-set inserts are needed here. Use the top mount for a head camera or leave the cover in place for a chest camera.",
    "prints": [
     {
      "part": "Head Back",
@@ -4156,7 +4188,7 @@
    "phase": "Head",
    "action": "wire",
    "title": "Check the head cables",
-   "text": "Check pan and tilt again with the head closed. Once the leads move freely, secure the bundle to the wire guide on the rear profiles. Leave the moving section loose.",
+   "text": "Check pan and tilt with the head closed. Guide the leads down the rear profiles without tightening the ties yet. Keep slack at the neck and hip, away from the gears. Finish routing before closing the rear section in step 86.",
    "tools": [
     "cutters",
     "multimeter",
@@ -4223,7 +4255,8 @@
     "hexkeys",
     "scraper",
     "sandpaper"
-   ]
+   ],
+   "tip": "Keep the display connector installed. The lower and middle panels can be angled around it."
   },
   {
    "id": "sfxg95zg",
@@ -4233,7 +4266,7 @@
    "phase": "Body Shell",
    "action": "assemble",
    "title": "Fit the Lower Midsection",
-   "text": "Fit the **Lower Midsection** first.",
+   "text": "Leave the display connector in place. Angle one side of the **Lower Midsection** in first, then swing the other side around the front of the frame and seat the panel.",
    "prints": [
     {
      "part": "Lower Midsection",
@@ -4259,7 +4292,7 @@
    "phase": "Body Shell",
    "action": "assemble",
    "title": "Fit the Midsection",
-   "text": "Then the **Midsection** above it.",
+   "text": "Tilt the top of the **Midsection** outwards. Guide the lower edge down behind the display connector, then rotate the panel upright above the Lower Midsection. Keep the cable gap clear.",
    "prints": [
     {
      "part": "Midsection",
@@ -4358,7 +4391,8 @@
       "f3d": "Right Hole Filler With LEDs.f3d"
      }
     }
-   ]
+   ],
+   "warning": "**Finish the internal wiring now.** Route the main display HDMI, microphone and any chest camera leads through the gap behind the display mount. Leave the device ends accessible for later. Check the head, speakers, servo and power leads before closing the rear."
   },
   {
    "id": "slo57p1p",
@@ -4368,7 +4402,7 @@
    "phase": "Body Shell",
    "action": "assemble",
    "title": "Attach the Rear Section with Umbilical Cord Hole",
-   "text": "Check the cable path before fastening the **Rear Section with Umbilical Cord Hole** with M5 countersunk screws. Keep the wires clear of the panel edges and the hip drive.",
+   "text": "Before closing the rear, check every cable and secure the bundle at the wire guide. Leave slack at the moving joints. Once the panels are on, the internal wiring is hard to reach. Fit the **Rear Section with Umbilical Cord Hole** with M5 countersunk screws.",
    "prints": [
     {
      "part": "Rear Section with Umbilical Cord Hole",
@@ -4472,9 +4506,14 @@
    "chapter": "shell",
    "phase": "Body Shell",
    "action": "assemble",
-   "title": "Attach the Upper Midsection",
-   "text": "Attach the **Upper Midsection**.",
+   "title": "Prepare and fit the upper chest",
+   "text": "For a chest camera, attach the **Astra Camera Holder** or your own connector to the **Upper Midsection** while its back is accessible. Bring the camera lead forward. Then fit the panel to the torso. Skip the connector if using a head camera.",
    "prints": [
+    {
+     "part": "Astra Camera Holder",
+     "qty": 1,
+     "note": "optional"
+    },
     {
      "part": "Upper Midsection",
      "qty": 1,
@@ -4550,22 +4589,16 @@
    "chapter": "shell",
    "phase": "Body Shell",
    "action": "print",
-   "title": "Choose the camera position",
-   "text": "The projection above the touchscreen is the **chest camera connector**. For a chest-mounted Astra depth camera, fit the **Astra Camera Holder** here and route the cable back to the computer.",
-   "prints": [
-    {
-     "part": "Astra Camera Holder",
-     "qty": 1,
-     "note": "optional"
-    }
-   ],
+   "title": "Connect the optional camera",
+   "text": "Mount your camera on the raised chest connector fitted in step 90, or on the head mount from step 78. Connect the lead you routed earlier. Our Orbbec Astra is one example. Choose a camera and bracket that suit your build.",
+   "prints": [],
    "tools": [
     "printer"
    ],
    "components": [
-    "Astra depth camera"
+    "Orbbec Astra depth camera"
    ],
-   "tip": "Using a head-mounted camera instead? Use the **Head Top Camera Holder** from step 78 and skip the chest camera.",
+   "tip": "Check the camera’s view and ensure that head movement leaves the cable loose.",
    "downloads": [
     {
      "name": "Head Top Camera Holder",
@@ -4585,7 +4618,7 @@
    "phase": "Body Shell",
    "action": "install",
    "title": "Fit the display and microphone",
-   "text": "Slide the TD1655’s aluminium back plate into the display mount. Run the **main display HDMI** cable in its own channel alongside the display connector. Leave enough slack to remove the screen.",
+   "text": "Slide the touchscreen’s back plate into the display mount. Connect the HDMI lead routed beside the display connector. The TD1655 is our example. For another screen, adapt the holder to fit.",
    "prints": [
     {
      "part": "Monitor Magnetic Mount For Microphone And Additional Small Camera",
@@ -4600,7 +4633,7 @@
    "tools": [
     "superglue"
    ],
-   "tip": "**Optional microphone** · Press 8 × 7 mm neodymium magnets into the printed holder with a drop of glue. Clip the Boya BY-M1 into the holder and attach it magnetically to the top edge of the touchscreen. Route its lead clear of the mount.",
+   "tip": "**Optional magnetic mount** · Fit the 8 × 7 mm magnets into the printed microphone holder with a drop of glue. Attach it to the back of the display near a free corner, with the clip above the edge. Fit the microphone or small camera and plug in its lead.",
    "downloads": [
     {
      "name": "Monitor Magnetic Mount",
@@ -4620,9 +4653,11 @@
    "phase": "Body Shell",
    "action": "check",
    "title": "CogniCare is complete",
-   "tools": ["clothtape"],
+   "tools": [
+    "clothtape"
+   ],
    "text": "Check the rear loop or central bundle through the full range of hip, pan and tilt motion. Check the display HDMI and any camera and microphone leads for tension or pinching.",
-   "tip": "Reconnect the computer and test the servos, eye displays, speakers, touchscreen and any fitted camera and microphone."
+   "tip": "Reconnect the computer and test the servos, eye displays, speakers, touchscreen and any fitted camera and microphone. Compare left, centre and right pan positions below."
   }
  ],
  "updatedAt": 1792839477426

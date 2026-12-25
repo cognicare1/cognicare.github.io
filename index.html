@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161617'/%3E%3Cpath d='M23 10a9 9 0 1 0 0 12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
 <meta name="description" content="Explore CogniCare in 3D. Build the tabletop robot in 95 steps and see how to separate, transport and reconnect its two modules.">
 <link rel="modulepreload" href="assets/three.js">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=7">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -63,9 +63,14 @@
 <section id="transport" aria-labelledby="moveTitle">
 <div class="wrap">
 <small>Transport guide</small>
-<div class="row between"><h2 id="moveTitle">Moving CogniCare.</h2>
-<button id="split" hidden><svg><use href="#cube"/></svg>View in 3D</button></div>
-<p>The upper body lifts off the computer base at the hip. A printed stand keeps the gear and servo clear of the table.</p>
+<h2 id="moveTitle">Moving CogniCare.</h2>
+<p>When CogniCare is assembled, the cover fits on the transport stand. For the journey, the stand supports the body and the cover protects the computer.</p>
+<div id="separation" role="region" aria-labelledby="splitTitle" hidden>
+<div id="splitMount"></div>
+<input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Transport animation position">
+<div class="splitCaption"><div aria-live="polite"><h3 id="splitTitle">Stand and cover</h3><p></p></div>
+<div class="playback"><button id="replaySplit">Play</button><label><input type="checkbox" id="showScreen" checked> Screen attached</label></div></div>
+</div>
 <div class="travel" role="region" aria-label="Transport photos" aria-roledescription="carousel">
 <button id="photo" aria-label="Enlarge transport photo"><span><svg><use href="#expand"/></svg></span></button>
 <div class="travelCopy">
@@ -108,20 +113,11 @@
 <div class="controls" hidden><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button><button aria-label="Reset view"><svg><use href="#rotate"/></svg></button></div></div>
 <div class="partInfo"><small role="status"></small><h3 id="partTitle"></h3><p></p><div class="fileRow"></div></div>
 </dialog>
-<dialog id="clip"><button id="close">Close ×</button><video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video></dialog>
-<dialog id="largePhoto" aria-label="Transport photo"><button class="dismiss" aria-label="Close photo">×</button><img alt=""></dialog>
-<dialog id="separation" aria-labelledby="splitTitle">
-<button class="dismiss" aria-label="Close 3D view">×</button>
-<div id="modes" role="group" aria-label="Transport view">
-<button data-mode="both" aria-pressed="true">Sequence</button>
-<button data-mode="body" aria-pressed="false">Body</button>
-<button data-mode="base" aria-pressed="false">Base</button>
-</div>
-<div id="splitMount"></div>
-<input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Transport animation position">
-<div class="splitCaption"><div aria-live="polite"><h3 id="splitTitle"></h3><p></p>
-<label><input type="checkbox" id="showScreen" checked> Touchscreen attached</label></div>
-<button id="replaySplit"><svg><use href="#rotate"/></svg>Replay</button></div>
+<dialog id="clip" aria-label="Original build video">
+<button id="close">Close ×</button>
+<p>Original build footage. Follow the written steps and 3D view for the updated order.</p>
+<video muted playsinline controls preload="none" src="assets/guides/robot-assembly/assembly.mp4"></video>
 </dialog>
-<script type="module" src="app.js?v=6"></script>
+<dialog id="largePhoto" aria-label="Transport photo"><button class="dismiss" aria-label="Close photo">×</button><img alt=""></dialog>
+<script type="module" src="app.js?v=7"></script>
 </body></html>

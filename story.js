@@ -1,10 +1,10 @@
 // Distance is expressed in chapters. The fractional part controls part placement.
 export const scenes = [
  ['The frame.', 'Four corner posts join two aluminium frames. The lower board carries the weight of the computer.', 0, 8, 4, 78, .66, .74],
- ['Inside the base.', 'A Mini-ITX computer, graphics card and power supply fit between the rails. Air guides direct heat out through the side panels.', 9, 42, 8, 78, -.57, .52],
+ ['Inside the base.', 'We used a Mini-ITX desktop. You can adapt the mounts and outer panels for a Mac mini, a single-board computer or another system.', 9, 42, 8, 78, -.57, .52],
  ['The rotating core.', 'A geared servo turns the torso on a ring bearing. Four vertical rails carry the head and touchscreen.', 43, 57, 32, 87, .69, .32],
  ['Pan and tilt.', 'Two servos let CogniCare turn its head and nod. Each axis has its own gear and bearings.', 58, 67, 64, 50, -.72, .32],
- ['Behind the visor.', 'Two small displays sit behind a single visor. A speaker fits on each side of the head.', 68, 79, 73, 48, .69, .13],
+ ['Behind the visor.', 'Two small displays sit behind one visor. Two speakers flank the displays, one on the left and one on the right.', 68, 79, 73, 48, .69, .13],
  ['The outer shell.', 'Nine printed panels wrap around the frame. A 16-inch touchscreen mounts at the front.', 80, 93, 46, 102, -.68, .19],
  ['CogniCare', 'A socially assistive desktop robot. Drag to rotate it or separate the parts in exploded view.', 94, 94, 42, 116, .43, .17]
 ]

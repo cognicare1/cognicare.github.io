@@ -1,9 +1,9 @@
-import {enableStory} from './story.js'
-import {createViewer} from './viewer.js?v=5'
-import {setupTransport} from './transport.js?v=5'
-import {setupLibrary} from './library.js?v=6'
+import {enableStory} from './story.js?v=7'
+import {createViewer} from './viewer.js?v=7'
+import {setupTransport} from './transport.js?v=7'
+import {setupLibrary} from './library.js?v=7'
 const $=s=>document.querySelector(s)
-const guide=await (await fetch('assets/guides/robot-assembly/guide.json?v=6')).json()
+const guide=await (await fetch('assets/guides/robot-assembly/guide.json?v=7')).json()
 const {steps,chapters,parts,cadBase,pcFit}=guide
 const select=$('#step'),video=$('video'),dialog=$('#clip'),split=$('#separation')
 const pad=n=>String(n).padStart(2,'0')
@@ -14,7 +14,7 @@ const doneKey='assembly-guide:assets/guides/robot-assembly/:done'
 let completed=new Set()
 try{completed=new Set(JSON.parse(localStorage.getItem(doneKey)||'[]'))}catch{}
 let current=-1,viewer
-const startTransport=setupTransport(mode=>viewer.transport(mode))
+setupTransport()
 const library=setupLibrary(guide,central=>{
  viewer?.setCentral(central)
  if(current>=0)library.updateRoute(current)
@@ -37,7 +37,7 @@ function route(){
  $('#partPreview').close()
  $('#library').close()
  if(dialog.open)dialog.close()
- if(split.open)split.close()
+
  if($('#largePhoto').open)$('#largePhoto').close()
  const hit=location.hash.match(/^#build\/(\d+)$/)
  current=hit?Math.max(0,Math.min(94,+hit[1]-1)):-1
@@ -76,6 +76,7 @@ function route(){
   library.open(prep[1])
  }else if(['#assembly','#transport','#prepare','#chapters'].includes(location.hash))$(location.hash).scrollIntoView()
  else window.scrollTo(0,0)
+ if(!build&&location.hash==='#transport')showTransport(true)
 }
 window.onhashchange=route
 const navObserver=new IntersectionObserver(entries=>{
@@ -86,18 +87,17 @@ const navObserver=new IntersectionObserver(entries=>{
 },{rootMargin:'-15% 0px -60% 0px'})
 navObserver.observe($('#overview'))
 navObserver.observe($('#transport'))
-$('#split').onclick=()=>{
- enableStory(false)
- $('#splitMount').append($('#stage'))
- split.showModal()
- startTransport()
+// Reuse the main canvas and CAD meshes. Only one section needs the renderer at a time.
+function showTransport(visible){
+ if(!viewer?.canSplit||current!==-1)return
+ const mount=visible?$('#splitMount'):$('#home')
+ if($('#stage').parentElement===mount)return
+ enableStory(!visible)
+ mount.append($('#stage'))
+ viewer.show(visible?-2:-1)
 }
-split.onclose=()=>{
- if($('#stage').parentElement!==$('#splitMount'))return
- $('#home').append($('#stage'))
- viewer?.show(-1)
- enableStory(true)
-}
+const travelObserver=new IntersectionObserver(([entry])=>showTransport(entry.isIntersecting))
+travelObserver.observe(split)
 select.onchange=()=>location.hash='build/'+(+select.value+1)
 $('#next').onclick=()=>location.hash=current===94?'assembly':'build/'+(current+2)
 $('#prev').onclick=()=>location.hash='build/'+current
@@ -123,8 +123,9 @@ window.onkeydown=e=>{
 route()
 function usePosters(err){
  viewer=null
- $('#split').hidden=true
- if(split.open)split.close()
+ split.hidden=true
+ if($('#stage').parentElement===$('#splitMount'))$('#home').append($('#stage'))
+
  console.error(err)
  $('#hint').innerHTML='<a href="#assembly">3D unavailable · Assembly guide →</a>'
  $('.controls').hidden=true
@@ -136,5 +137,5 @@ try{
  viewer=await createViewer(usePosters)
  viewer.setCentral(library.central)
  viewer.show(current)
- $('#split').hidden=!viewer.canSplit
+ split.hidden=!viewer.canSplit
 }catch(err){usePosters(err)}
